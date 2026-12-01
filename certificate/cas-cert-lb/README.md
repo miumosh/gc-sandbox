@@ -4,6 +4,7 @@
 > - 検証結果: [`RESULTS.md`](RESULTS.md)
 > - 知見: [`knowledge.md`](knowledge.md)
 > - クライアント側の対応（名前解決・Cloud DNS の設定値・受信 IP）: [`client.md`](client.md)
+> - ルート CA 証明書の登録手順: [`client-root-cert-import-win.md`](client-root-cert-import-win.md)（Windows）、[`client-root-cert-import-linux.md`](client-root-cert-import-linux.md)（RHEL）
 > - 費用の計算: [`COST.md`](COST.md)
 > - 作業の時系列: [`HISTORY.md`](HISTORY.md)
 > - 設計書: [`東京・大阪 DR構成設計.html`](東京・大阪%20DR構成設計.html)

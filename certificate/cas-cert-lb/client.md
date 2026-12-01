@@ -273,6 +273,8 @@ openssl x509 -in sample-root-ca.pem -outform der -out sample-root-ca.cer
 
 ### 4.2 Windows に登録する
 
+> 画面ごとの詳しい手順（GUI・CLI・グループ ポリシー・Intune・削除・トラブル対応）は [`client-root-cert-import-win.md`](client-root-cert-import-win.md)。
+
 **入れる場所：「ローカル コンピューター」の「信頼されたルート証明機関」**
 - 「現在のユーザー」ではなく「ローカル コンピューター」に入れる。端末のすべてのユーザーと、サービスとして動くアプリ（ユーザーのいないプロセス）が使えるようにするため。
 - 「中間証明機関」には入れない（ルート CA なので）。
@@ -318,6 +320,8 @@ curl.exe https://test.sample.com/    # Windows 標準の curl は OS の信頼�
 | Node.js | 環境変数 `NODE_EXTRA_CA_CERTS` に PEM のパスを指定する |
 
 ### 4.3 Linux（RHEL）に登録する
+
+> 詳しい手順（Ansible での配布・確認・削除・ほかのディストリビューション）は [`client-root-cert-import-linux.md`](client-root-cert-import-linux.md)。
 
 RHEL 7 / 8 / 9 共通。**`/etc/pki/ca-trust/source/anchors/` に置いて、`update-ca-trust` を実行する**だけ。
 

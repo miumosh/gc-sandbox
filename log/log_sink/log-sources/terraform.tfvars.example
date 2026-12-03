@@ -1,0 +1,9 @@
+project_id = "your-project-id"
+sys        = "demo"
+
+# 既定は h（本番・東京）だけ。d（災対）は dr_probe.tf の Scheduler ジョブ 1 本だけを作る（振り分け確認用）
+# d の環境一式を作る場合は envs に d を足す（CIDR は h と重ならないようにする）
+# envs = {
+#   h = { region = "asia-northeast1", zones = ["asia-northeast1-a", "asia-northeast1-b"], subnet_cidr = "10.10.0.0/24", proxy_only_subnet_cidr = "10.10.255.0/24" }
+#   d = { region = "asia-northeast2", zones = ["asia-northeast2-a", "asia-northeast2-b"], subnet_cidr = "10.20.0.0/24", proxy_only_subnet_cidr = "10.20.255.0/24", enable_cas = false }
+# }

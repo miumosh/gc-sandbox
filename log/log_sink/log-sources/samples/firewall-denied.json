@@ -1,0 +1,66 @@
+{
+  "logName": "projects/<PJ>/logs/compute.googleapis.com%2Ffirewall",
+  "resource": {
+    "labels": {
+      "location": "asia-northeast1",
+      "project_id": "<PJ>",
+      "subnetwork_id": "<subnetwork_id>",
+      "subnetwork_name": "demo-h-subnet-01"
+    },
+    "type": "gce_subnetwork"
+  },
+  "timestamp": "2026-12-03T17:10:51.556459671Z",
+  "receiveTimestamp": "2026-12-03T17:10:54.939877778Z",
+  "jsonPayload": {
+    "connection": {
+      "dest_ip": "10.10.0.11",
+      "dest_port": 8080,
+      "protocol": 6,
+      "src_ip": "10.10.0.21",
+      "src_port": 33270
+    },
+    "disposition": "DENIED",
+    "instance": {
+      "project_id": "<PJ>",
+      "region": "asia-northeast1",
+      "vm_name": "demo-h-web-01",
+      "zone": "asia-northeast1-a"
+    },
+    "remote_instance": {
+      "project_id": "<PJ>",
+      "region": "asia-northeast1",
+      "vm_name": "demo-h-batch-01",
+      "zone": "asia-northeast1-a"
+    },
+    "remote_vpc": {
+      "project_id": "<PJ>",
+      "subnetwork_name": "demo-h-subnet-01",
+      "vpc_name": "demo-h-vpc"
+    },
+    "rule_details": {
+      "action": "DENY",
+      "direction": "INGRESS",
+      "ip_port_info": [
+        {
+          "ip_protocol": "TCP",
+          "port_range": [
+            "8080"
+          ]
+        }
+      ],
+      "priority": 900,
+      "reference": "network:demo-h-vpc/firewall:demo-h-fw-deny-8080",
+      "source_range": [
+        "10.10.0.0/24"
+      ],
+      "target_tag": [
+        "demo-h-web"
+      ]
+    },
+    "vpc": {
+      "project_id": "<PJ>",
+      "subnetwork_name": "demo-h-subnet-01",
+      "vpc_name": "demo-h-vpc"
+    }
+  }
+}

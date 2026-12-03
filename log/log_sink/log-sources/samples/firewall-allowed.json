@@ -1,0 +1,56 @@
+{
+  "logName": "projects/<PJ>/logs/compute.googleapis.com%2Ffirewall",
+  "resource": {
+    "labels": {
+      "location": "asia-northeast1",
+      "project_id": "<PJ>",
+      "subnetwork_id": "<subnetwork_id>",
+      "subnetwork_name": "demo-h-subnet-01"
+    },
+    "type": "gce_subnetwork"
+  },
+  "timestamp": "2026-12-03T17:11:50.714352779Z",
+  "receiveTimestamp": "2026-12-03T17:11:54.051565560Z",
+  "jsonPayload": {
+    "connection": {
+      "dest_ip": "10.10.0.11",
+      "dest_port": 80,
+      "protocol": 6,
+      "src_ip": "35.191.235.172",
+      "src_port": 58092
+    },
+    "disposition": "ALLOWED",
+    "instance": {
+      "project_id": "<PJ>",
+      "region": "asia-northeast1",
+      "vm_name": "demo-h-web-01",
+      "zone": "asia-northeast1-a"
+    },
+    "rule_details": {
+      "action": "ALLOW",
+      "direction": "INGRESS",
+      "ip_port_info": [
+        {
+          "ip_protocol": "TCP",
+          "port_range": [
+            "80"
+          ]
+        }
+      ],
+      "priority": 1000,
+      "reference": "network:demo-h-vpc/firewall:demo-h-fw-allow-health-check",
+      "source_range": [
+        "130.211.0.0/22",
+        "35.191.0.0/16"
+      ],
+      "target_tag": [
+        "demo-h-web"
+      ]
+    },
+    "vpc": {
+      "project_id": "<PJ>",
+      "subnetwork_name": "demo-h-subnet-01",
+      "vpc_name": "demo-h-vpc"
+    }
+  }
+}

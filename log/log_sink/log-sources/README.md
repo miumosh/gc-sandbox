@@ -138,3 +138,9 @@ export GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token)
 terraform init
 terraform plan -out=tfplan
 ```
+
+## 追加検証（extras.tf）の片付けの注意
+
+- **KMS のキーリングは削除できない**（GCP の仕様。料金はかからない）。鍵は destroy するとキーバージョンが「破棄予定」になり、24 時間後に破棄される（破棄予定の間は料金がかかる場合がある）。同じ名前のキーリングは作り直せない。
+- **Backup and DR のボールトは、バックアップの最小強制保持期間（1 日）が過ぎるまで削除できない**。最後のバックアップは 2026-12-03 23:57 UTC なので、destroy できるのは 2026-12-04 23:57 UTC 以降。
+- CMEK のディスクを持つ VM は、CMEK 非対応のボールトにバックアップできない（バックアップ対象は batch-01、CMEK ディスクは web-02 に付けている）。

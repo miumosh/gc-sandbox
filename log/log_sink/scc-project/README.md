@@ -3,7 +3,7 @@
 整理資料の一覧 No.18（SCC 設定変更）・No.19（SCC Findings）について、プロジェクトレベルで何が Cloud Logging に出て、何に追加の設定が必要かを確かめる。
 組織（Cloud Identity Free）に入れた検証用プロジェクトで、**プロジェクトのオーナー（組織の権限は無いユーザー）** として作業した。
 
-- apply: 2026-12-03 16:14〜16:17 UTC（2026-12-04 JST）。現在 **適用中**（destroy していない）
+- apply: 2026-12-03 16:14〜16:17 UTC。**2026-12-04 16:39 UTC に destroy 済み**
 - 料金: ほぼ 0（SCC Premium は有効にしていない。Pub/Sub トピック 1・サブスクリプション 1、監査ログ数件）
 
 ---
@@ -95,3 +95,16 @@ terraform destroy
 
 - destroy すると `securitycenter` の DATA_WRITE 設定も消える。
 - 手動で有効にした `securitycenter`・`securitycentermanagement`・`cloudresourcemanager`・`serviceusage` の API は残る（無料）。
+
+---
+
+## 8. 追加の結果（2026-12-04）
+
+| 項目 | 結果 |
+|---|---|
+| Findings | 12/04 07:13 UTC に 48 件（Security Health Analytics と思われる `MISCONFIGURATION`。`OPEN_RDP_PORT`・`OPEN_SSH_PORT` は Compute API 有効化で自動作成された `default` VPC の既定ルール） |
+| Pub/Sub 通知 | **届いた**（Findings 作成の約 4 秒後）。中身は `finding`・`resource`・`notificationConfigName` |
+| Cloud Logging | Findings の作成はログに **出ない** |
+| 検出結果のミュート（`set-mute`） | 反映されたが、**プロジェクトの監査ログには出なかった**。検出結果は `organizations/<組織>/sources/...` の下にあるので、組織の監査ログに出ている可能性（組織の権限が無く未確認） |
+| 削除 | `DeleteMuteConfig`（Admin Activity）、`DeleteNotificationConfig`（Data Access、DATA_WRITE）がプロジェクトに出た |
+| destroy | 2026-12-04 16:39 UTC に完了（8 リソース） |

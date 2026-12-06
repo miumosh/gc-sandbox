@@ -60,8 +60,11 @@ locals {
     "log_id(\"compute.googleapis.com/healthchecks\")",
     "log_id(\"cloudscheduler.googleapis.com/executions\")",
     "log_id(\"certificatemanager.googleapis.com/certificates_expiry\")",
-    "log_id(\"backupdr.googleapis.com/bdr_backup_plan_jobs\")",
-    "resource.type=\"oracledatabase.googleapis.com/AutonomousDatabase\"",
+    "log_id(\"compute.googleapis.com/instance_group_manager_events\")",            # MIG のヘルス状態の変化（実ログで確認）
+    "log_id(\"backupdr.googleapis.com/bdr_backup_restore_jobs\")",                 # バックアップ・リストアのジョブ（実ログで確認）
+    "log_id(\"backupdr.googleapis.com/bdr_backup_plan_association_source_jobs\")", # 保護対象の関連付けのジョブ（実ログで確認）
+    "log_id(\"backupdr.googleapis.com/bdr_backup_plan_jobs\")",                    # 【想定値】資料の記載。今回の検証では出ていない
+    "resource.type=\"oracledatabase.googleapis.com/AutonomousDatabase\"",          # 【想定値】ADB のリソースログ（未契約のため未検証）
   ])
 
   # 共通（東京・大阪に分けられないもの: IAM・SCC・VPC・FW ルール・シンクなど）は common_env（東京 = h）に寄せる
@@ -93,6 +96,9 @@ locals {
     )
     OR log_id("cloudscheduler.googleapis.com/executions")
     OR log_id("certificatemanager.googleapis.com/certificates_expiry")
+    OR log_id("compute.googleapis.com/instance_group_manager_events")
+    OR log_id("backupdr.googleapis.com/bdr_backup_restore_jobs")
+    OR log_id("backupdr.googleapis.com/bdr_backup_plan_association_source_jobs")
     OR log_id("backupdr.googleapis.com/bdr_backup_plan_jobs")
     OR resource.type="oracledatabase.googleapis.com/AutonomousDatabase"
     OR (log_id("compute.googleapis.com/firewall") AND jsonPayload.disposition="DENIED")

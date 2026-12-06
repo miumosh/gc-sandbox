@@ -36,3 +36,21 @@
 | 17:40 頃 | `../logs_summary.v2.md` 3 章を東京用・大阪用の包含フィルタ全文で書き直し | デプロイ済みのフィルタと一致することを確認 |
 | 18:15:48〜18:15:55 | （承認済み）IAM: `demo-h-scheduler-sa` に `roles/logging.viewer` を付与 → 取り消し。SCC 通知設定の説明を更新 | `SetIamPolicy`（ADD・REMOVE）と `UpdateNotificationConfig` が東京のバケットに入った。大阪には入らない（`../logs_summary.v2.md` 5.1）。Datadog 側はスクリプトの誤りで未確認 |
 | 23:20 | 証明書の期限ログ・SCC Findings を確認（監視は 20:33 頃に終了） | `demo-h-cert-02` は 19:20:58 に期限切れになったが、期限ログは出ていない。SCC Findings も 0 件 |
+| 23:29〜23:32 | （ユーザー指示）KMS・MIG・Backup and DR・証明書（cert-03 = 5 日、グローバル gcert-01 = 5 日）を追加（`extras.tf`） | ゾーン名の誤りで 1 回失敗して修正。**誤って cert-02 が新しい 3 時間の証明書に更新された**（`-target` に `depends_on = [module.env]` のリソースを含めたため module 全体が対象になった） |
+| 23:32 | 手動バックアップ（1 回目） | `bdr_backup_restore_jobs` に FAILED（CMEK ディスク付きの VM は CMEK 非対応のボールトにバックアップできない） |
+| 23:43 | CMEK ディスクを batch-01 から web-02 に付け替え、手動バックアップ（2 回目） | SUCCESSFUL。`bdr_backup_plan_jobs` は出ない |
+| 23:47〜23:50 | MIG の FW を無効化して自動修復 | `instance_group_manager_events`（TIMEOUT / HEALTHY）、`repair.recreateInstance`（System Event） |
+| 23:50:49 | 包含フィルタ・Datadog 条件に `instance_group_manager_events`、`bdr_backup_restore_jobs`、`bdr_backup_plan_association_source_jobs` を追加 | |
+| 23:56〜23:59 | 確認用イベント（KMS 参照・暗号化・更新、手動バックアップ、MIG 自動修復） | 東京のバケットに必要なものだけ入った。KMS の Data Access は `_Default` のみ |
+| 00:05 頃 | 証明書の期限ログ・`bdr_backup_plan_jobs` の監視を開始（30 分ごと、最大 26 時間） | |
+| 12/04 05:41 | 証明書の期限ログ（自動） | `demo-h-cert-02` に `EXPIRED`、`demo-h-cert-03` に `CLOSE_TO_EXPIRY`（東京リージョン）。06:39 に `demo-h-gcert-01`（グローバル）に `CLOSE_TO_EXPIRY`。東京のバケットに入った |
+| 12/04 07:13 | SCC Findings（自動） | 48 件。Pub/Sub 通知に届いた。Cloud Logging には出ない |
+| 12/04 16:33 | 最終確認（監視結果・SCC・`bdr_backup_plan_jobs`） | `bdr_backup_plan_jobs` は出ていない（定期バックアップ未実行） |
+| 12/04 16:35 | （ユーザー指示の最終確認の一部）SCC 検出結果 `OPEN_RDP_PORT` を MUTED → UNMUTED | プロジェクトの監査ログには出ない（組織のログは未確認） |
+| 12/04 16:39 | （ユーザー指示）`scc-project` を destroy | 8 リソース削除。`DeleteMuteConfig`（Admin Activity）、`DeleteNotificationConfig`（Data Access）を確認 |
+| 12/04 16:39〜16:44 | （ユーザー指示）`log-sources` を destroy | 84 リソース削除。**バックアップボールトだけ失敗**（`Backupvault contains backups, cannot be deleted`。最小強制保持 1 日のため）。12/05 00:15 UTC 以降に自動で destroy を再実行する設定にした |
+| 12/04 17:00 頃 | （ユーザー承認）`default` VPC とファイアウォールルール 4 本を削除 | 使っているリソースが無いことを確認してから削除 |
+| 12/04 17:00 頃 | （ユーザー指示）公開リポジトリの履歴からステークホルダーの名前を削除（直近コミットを修正して force push） | 書き換え後のコミットに該当する文字列は無い |
+| 12/04 17:00 頃 | バックアップのジョブログを再確認 | **定期バックアップ（12/03 23:47）も `bdr_backup_restore_jobs` に `SCHEDULED_BACKUP` として出ていた**。`bdr_backup_plan_jobs` は出ていない |
+| 12/05 00:18 | バックアップボールトの destroy を自動で再実行（1 回目） | まだ `Backupvault contains backups` で失敗（バックアップの保持期限 12/04 23:56 を過ぎても、すぐには消えない） |
+| 12/05 00:48 | 同（2 回目） | **成功**（ボールトと API の state 3 件）。Terraform の state は空になった |

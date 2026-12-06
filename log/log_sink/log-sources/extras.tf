@@ -25,6 +25,7 @@ locals {
   # データソースにすると module の変更待ちで apply 時まで値が決まらないので、名前から組み立てる
   x_subnet = "projects/${var.project_id}/regions/${local.xr}/subnetworks/${local.xp}-subnet-01"
   x_batch  = "projects/${var.project_id}/zones/${local.xzones[0]}/instances/${local.xp}-batch-01"
+  x_web02  = "projects/${var.project_id}/zones/${local.xzones[1]}/instances/${local.xp}-web-02"
 }
 
 # ---------------------------------------------------------------------------
@@ -68,7 +69,7 @@ resource "google_kms_crypto_key_iam_member" "compute_agent" {
 resource "google_compute_disk" "cmek" {
   count = local.xn
   name  = "${local.xp}-cmek-disk-01"
-  zone  = local.xzones[0]
+  zone  = local.xzones[1]
   type  = "pd-standard"
   size  = 10
 
@@ -79,10 +80,11 @@ resource "google_compute_disk" "cmek" {
   depends_on = [google_kms_crypto_key_iam_member.compute_agent, google_project_iam_audit_config.kms]
 }
 
+# batch-01（バックアップ対象）に付けると「CMEK のディスクを持つ VM は CMEK 対応でないボールトにバックアップできない」で失敗するので web-02 に付ける
 resource "google_compute_attached_disk" "cmek" {
   count    = local.xn
   disk     = google_compute_disk.cmek[0].id
-  instance = local.x_batch
+  instance = local.x_web02
 
   depends_on = [module.env]
 }

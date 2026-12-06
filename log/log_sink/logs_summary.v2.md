@@ -30,33 +30,48 @@ v1（`logs_summary.md`）からの変更点:
 
 ## 2. ログ一覧（必要／不要と置き場所）
 
-| 資料 No | ログ | log_id | 地域 / 共通 | 必要 | h | d | Datadog | `_Required` | `_Default` | 検証 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 監査: Admin Activity（環境のリソース） | `cloudaudit.googleapis.com/activity` | 地域 | ○ | ○（東京） | ○（大阪） | ○ | ○ | － | ○ |
-| 1, 9, 16, 17 | 監査: Admin Activity（共通: IAM・Resource Manager・VPC・FW ルール・Peering・シンク・Pub/Sub） | 同上 | **共通** | ○ | **○** | － | ○ | ○ | － | ○（Peering は未） |
-| 2 | 監査: System Event | `cloudaudit.googleapis.com/system_event` | 地域 | ○ | ○ | ○ | ○ | ○ | － | ○ `guestTerminate` |
-| 3 | 監査: Policy Denied | `cloudaudit.googleapis.com/policy` | 共通の想定 | ○ | ○ | － | ○ | － | 除外しなければ ○ | 未 |
-| 4, 24 | Data Access: CAS（証明書発行 DATA_WRITE） | `cloudaudit.googleapis.com/data_access` | 地域 | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | ○ |
-| 4, 18 | Data Access: SCC（通知設定・ミュート DATA_WRITE） | 同上 | **共通** | ○ | **○** | － | ○ | － | 除外しなければ ○ | ○ |
-| 4, 26 | Data Access: Oracle ADB | 同上 | 地域の想定 | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | 未 |
-| 4 | Data Access: その他（GCS・Certificate Manager 参照・OS Login・Pub/Sub の Get・Service Provisioning） | 同上 | － | **×** | × | × | × | － | ○ | ○（外れることを確認） |
-| 5 | VPC Flow Logs | `compute.googleapis.com/vpc_flows` | 地域 | ○ | ○ | ○ | × | － | 除外しなければ ○ | ○ |
-| 6 | Firewall Rules Logging | `compute.googleapis.com/firewall` | 地域 | ○ | ○ | ○ | DENIED のみ | － | 除外しなければ ○ | ○ |
-| 7 | Cloud DNS Query Logs | － | － | ×（資料で不要） | × | × | × | － | － | 未 |
-| 8 | LB リクエストログ | `loadbalancing.googleapis.com/requests` | 地域 | ○ | ○ | ○ | 4xx / 5xx のみ | － | 除外しなければ ○ | ○ |
-| 8 | ヘルスチェックログ | `compute.googleapis.com/healthchecks` | 地域 | ○ | ○ | ○ | 状態遷移のみ | － | 除外しなければ ○ | ○ |
-| 13 | Backup and DR ジョブ | `backupdr.googleapis.com/bdr_backup_plan_jobs` | 地域の想定 | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | 未 |
-| 14 | Cloud Storage（管理） | `activity` | 地域 | ○ | ○ | ○ | ○ | ○ | － | ○ |
-| 18 | SCC 設定変更 | `activity` | **共通** | ○ | **○** | － | ○ | ○ | － | ○ |
-| 19 | SCC Findings | （ログではない） | － | － | 入れられない（Pub/Sub 通知） | － | Pub/Sub 通知で別送 | － | － | 未（0 件） |
-| 20 | Cloud Monitoring | － | － | ×（資料で不要） | × | × | × | － | － | 未 |
-| 23 | Certificate Manager 期限ログ | `certificatemanager.googleapis.com/certificates_expiry` | 地域の想定 | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | 未（監視中） |
-| 25 | Scheduler 実行ログ | `cloudscheduler.googleapis.com/executions` | 地域 | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | ○ |
-| 26 | Oracle ADB リソースログ | `resource.type="oracledatabase.googleapis.com/AutonomousDatabase"` | 地域の想定 | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | 未 |
-| （資料外） | VM のゲスト側のログ（GCEGuestAgent、起動スクリプト、OSConfigAgent、shielded_vm_integrity など） | 各種 | 地域 | **×** | × | × | × | － | ○ | ○（外れることを確認） |
+- **【想定値】** = 実ログで確かめていない値（資料・ドキュメントからの想定）。包含フィルタには含めてある。実ログが出たら見直す。
+- 「地域の出どころ」= 大阪用の条件のどの行で大阪と判定されるか（東京用は NOT なので、当たらなければ東京）。
+
+| 資料 No | ログ | log_id / 条件 | resource.type（地域ラベル） | 地域の出どころ | 必要 | 東京 | 大阪 | Datadog | `_Required` | `_Default` | 検証 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 監査: Admin Activity（環境のリソース） | `cloudaudit.googleapis.com/activity` | 各種 | `zone` / `region` / `location` / `resourceName` | ○ | ○ | ○ | ○ | ○ | － | ○ |
+| 1, 9, 16, 17 | 監査: Admin Activity（共通: IAM・Resource Manager・VPC・FW ルール・シンク・Pub/Sub） | 同上 | `audited_resource`、`gce_network`、`gce_firewall_rule` など（地域なし） | なし → 東京 | ○ | **○** | － | ○ | ○ | － | ○ |
+| 16 | 監査: VPC Peering | 同上 | `gce_network`（地域なし）**【想定値】** | なし → 東京 **【想定値】** | ○ | ○ | － | ○ | ○ | － | 未（VPC の監査はグローバルで確認済み） |
+| 2 | 監査: System Event | `cloudaudit.googleapis.com/system_event` | `gce_instance`（`zone`）など | `zone` | ○ | ○ | ○ | ○ | ○ | － | ○ `guestTerminate`、MIG の `repair.recreateInstance` |
+| 3 | 監査: Policy Denied | `cloudaudit.googleapis.com/policy` | **【想定値】** 拒否されたリソースによる | **【想定値】** リソースに地域があればその地域、なければ東京 | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | 未 |
+| 4, 24 | Data Access: CAS（証明書発行 DATA_WRITE） | `cloudaudit.googleapis.com/data_access` ＋ `privateca` | `audited_resource` | `resourceName` | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | ○ |
+| 4, 18 | Data Access: SCC（通知設定 DATA_WRITE） | 同上 ＋ `securitycenter` | `audited_resource`（`locations/global`） | なし → 東京 | ○ | **○** | － | ○ | － | 除外しなければ ○ | ○ |
+| 4, 26 | Data Access: Oracle ADB **【想定値】** | 同上 ＋ `oracledatabase` | **【想定値】** `audited_resource`、`resourceName = projects/<PJ>/locations/<地域>/autonomousDatabases/<名前>` | `resourceName` **【想定値】** | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | 未（未契約） |
+| 4, 22 | Data Access: KMS（Get = ADMIN_READ、Encrypt / Decrypt = **DATA_READ**） | 同上 ＋ `cloudkms` | `cloudkms_cryptokey`（`location`） | － | **×**（資料: 管理操作のみ） | × | × | × | － | ○ | ○（外れることを確認） |
+| 4 | Data Access: その他（GCS・Certificate Manager 参照・OS Login・Pub/Sub の Get・Service Provisioning） | 同上 | 各種 | － | **×** | × | × | × | － | ○ | ○（外れることを確認） |
+| 5 | VPC Flow Logs | `compute.googleapis.com/vpc_flows` | `gce_subnetwork`（`location`） | `location` | ○ | ○ | ○ | × | － | 除外しなければ ○ | ○ |
+| 6 | Firewall Rules Logging | `compute.googleapis.com/firewall` | `gce_subnetwork`（`location`） | `location` | ○ | ○ | ○ | DENIED のみ | － | 除外しなければ ○ | ○ |
+| 7 | Cloud DNS Query Logs | － | － | － | ×（資料で不要） | × | × | × | － | － | 未 |
+| 8 | LB リクエストログ | `loadbalancing.googleapis.com/requests` | `internal_http_lb_rule`（`region`） | `region` | ○ | ○ | ○ | 4xx / 5xx のみ | － | 除外しなければ ○ | ○ |
+| 8 | ヘルスチェックログ | `compute.googleapis.com/healthchecks` | `gce_instance_group`（`location` = ゾーン） | `location` | ○ | ○ | ○ | 状態遷移のみ | － | 除外しなければ ○ | ○ |
+| 13 | Backup and DR: バックアップ・リストアのジョブ | `backupdr.googleapis.com/bdr_backup_restore_jobs` | `backupdr.googleapis.com/BackupDRProject`（`location` = 地域） | `location` | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | **○**（今回追加。手動 `ON_DEMAND_BACKUP` と定期 `SCHEDULED_BACKUP` の RUNNING・SUCCESSFUL・FAILED） |
+| 13 | Backup and DR: 保護対象の関連付けのジョブ | `backupdr.googleapis.com/bdr_backup_plan_association_source_jobs` | `backupdr.googleapis.com/BackupPlanAssociation`（`location` = **ゾーン**） | `location` | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | **○**（今回追加） |
+| 13 | Backup and DR: バックアッププランのジョブ（資料の記載） | `backupdr.googleapis.com/bdr_backup_plan_jobs` | `backupdr.googleapis.com/BackupPlan` **【想定値】** | `location` **【想定値】** | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | **出なかった**（手動・定期とも。結果は `bdr_backup_restore_jobs` に出る） |
+| 13 | 監査: Backup and DR（ボールト・プラン・関連付けの作成、`TriggerBackup`） | `activity` ＋ `backupdr` | `audited_resource` | `resourceName`（`/locations/<地域>/`） | ○ | ○ | ○ | ○ | ○ | － | ○ |
+| 14 | Cloud Storage（管理） | `activity` | `gcs_bucket`（`location`） | `location` | ○ | ○ | ○ | ○ | ○ | － | ○ |
+| 18 | SCC 設定変更（ミュートルール・通知設定の作成・更新・削除） | `activity`（ミュートルール）／`data_access` DATA_WRITE（通知設定） ＋ `securitycenter` | `audited_resource`（地域なし） | なし → 東京 | ○ | **○** | － | ○ | ○（activity のみ） | － | ○ |
+| 18 | SCC: 検出結果のミュート（`SetMute`） | **プロジェクトには出なかった**（9.1） | － | － | ○ | 【想定値】出ない | － | － | － | － | △（組織のログは権限が無く未確認） |
+| 19 | SCC Findings | （ログではない） | － | － | － | 入れられない | － | Pub/Sub 通知で別送 | － | － | **○**（9.1。Pub/Sub 通知に届いた。Logging には出ない） |
+| 20 | Cloud Monitoring | － | － | － | ×（資料で不要） | × | × | × | － | － | 未 |
+| 21 | MIG: ヘルス状態の変化（自動修復のきっかけ） | `compute.googleapis.com/instance_group_manager_events` | `gce_instance_group_manager`（`location` = 地域） | `location` | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | **○**（今回追加。`TIMEOUT` / `HEALTHY`） |
+| 21 | MIG: 自動修復（再作成） | `system_event` の `compute.instances.repair.recreateInstance` | `gce_instance`（`zone`） | `zone` | ○ | ○ | ○ | ○ | ○ | － | **○** |
+| 21 | MIG: 管理操作（作成・更新・インスタンス分散） | `activity` / `system_event` | `gce_instance_group_manager`（`location`） | `location` / `resourceName`（`/regions/<地域>/`） | ○ | ○ | ○ | ○ | ○ | － | **○** |
+| 22 | KMS: 管理操作（キーリング・鍵の作成・更新・IAM） | `activity` ＋ `cloudkms` | `cloudkms_keyring` / `cloudkms_cryptokey`（`location`） | `location` | ○ | ○ | ○ | ○ | ○ | － | **○** |
+| 23 | Certificate Manager: 期限ログ | `certificatemanager.googleapis.com/certificates_expiry` | `certificatemanager.googleapis.com/Project`（`location` = 証明書の地域、グローバル証明書は `global`） | `location` | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | **○**（10 章。`CLOSE_TO_EXPIRY`・`EXPIRED` を確認。東京のバケットに入った） |
+| 25 | Scheduler 実行ログ | `cloudscheduler.googleapis.com/executions` | `cloud_scheduler_job`（`location`） | `location` | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | ○ |
+| 26 | Oracle ADB: リソースログ **【想定値】** | `resource.type="oracledatabase.googleapis.com/AutonomousDatabase"` **【想定値】** | 同左（`location` **【想定値】**） | `location` **【想定値】** | ○ | ○ | ○ | ○ | － | 除外しなければ ○ | 未（未契約） |
+| 26 | 監査: Oracle ADB（作成・削除・更新）**【想定値】** | `activity` ＋ `oracledatabase` | `audited_resource` **【想定値】** | `resourceName` **【想定値】** | ○ | ○ | ○ | ○ | ○ | － | 未（未契約） |
+| （資料外） | VM のゲスト側のログ（GCEGuestAgent、起動スクリプト、OSConfigAgent、shielded_vm_integrity など） | 各種 | `gce_instance` | － | **×** | × | × | × | － | ○ | ○（外れることを確認） |
 
 - `_Default` 列の「除外しなければ ○」: `_Default` に h・d と同じ条件の除外を入れると、h・d に入るログは `_Default` に入らなくなる（二重取り込みを防ぐ。資料 7.3）。
 - `_Required` に入るログ（Admin Activity・System Event）は h・d にもコピーされる。量は小さい（資料 9 章 No.6）。
+- 大阪での確認は Scheduler だけ（d は Scheduler 1 本の方針）。他のログの大阪側は「東京で確認したラベルの値が `asia-northeast2` になる」前提（ラベル名は地域に依存しない）。
 
 ---
 
@@ -82,24 +97,28 @@ v1（`logs_summary.md`）からの変更点:
 
 ```
 (
-  -- (1) 監査ログ（資料 No.1〜3、9、11、12、14〜18、21〜25）
+  -- (1) 監査ログ（資料 No.1〜3、9、11〜18、21〜26。KMS・MIG・Backup and DR の管理操作もここで入る）
   log_id("cloudaudit.googleapis.com/activity")
   OR log_id("cloudaudit.googleapis.com/system_event")
   OR log_id("cloudaudit.googleapis.com/policy")
-  -- (2) Data Access は証跡として必要なサービスだけ（CAS の証明書発行・SCC・Oracle ADB）
+  -- (2) Data Access は証跡として必要なサービスだけ（CAS の証明書発行・SCC・Oracle ADB【想定値】）
+  --     KMS の Data Access（Encrypt / Decrypt など）は資料の方針（管理操作のみ）どおり入れない
   OR (
     log_id("cloudaudit.googleapis.com/data_access")
     AND protoPayload.serviceName=("privateca.googleapis.com" OR "securitycenter.googleapis.com" OR "oracledatabase.googleapis.com")
   )
-  -- (3) サービスのログ（資料 No.5、6、8、13、23、25、26）
+  -- (3) サービスのログ（資料 No.5、6、8、13、21、23、25、26）
   OR log_id("compute.googleapis.com/vpc_flows")
   OR log_id("compute.googleapis.com/firewall")
   OR log_id("loadbalancing.googleapis.com/requests")
   OR log_id("compute.googleapis.com/healthchecks")
   OR log_id("cloudscheduler.googleapis.com/executions")
-  OR log_id("certificatemanager.googleapis.com/certificates_expiry")
-  OR log_id("backupdr.googleapis.com/bdr_backup_plan_jobs")
-  OR resource.type="oracledatabase.googleapis.com/AutonomousDatabase"
+  OR log_id("certificatemanager.googleapis.com/certificates_expiry")             -- 証明書の期限ログ（No.23）
+  OR log_id("compute.googleapis.com/instance_group_manager_events")              -- MIG のヘルス状態の変化（No.21）
+  OR log_id("backupdr.googleapis.com/bdr_backup_restore_jobs")                   -- バックアップ・リストアのジョブ（No.13）
+  OR log_id("backupdr.googleapis.com/bdr_backup_plan_association_source_jobs")   -- 保護対象の関連付けのジョブ（No.13）
+  OR log_id("backupdr.googleapis.com/bdr_backup_plan_jobs")                      -- 【想定値】資料の記載（No.13。今回は出ていない）
+  OR resource.type="oracledatabase.googleapis.com/AutonomousDatabase"            -- 【想定値】ADB のリソースログ（No.26。未契約）
 )
 AND NOT (
   resource.labels.location=~"^asia-northeast2"          -- Flow Logs・FW ログ・Scheduler 実行・ヘルスチェック（ゾーン値）など
@@ -115,24 +134,28 @@ AND NOT (
 
 ```
 (
-  -- (1) 監査ログ（資料 No.1〜3、9、11、12、14〜18、21〜25）
+  -- (1) 監査ログ（資料 No.1〜3、9、11〜18、21〜26。KMS・MIG・Backup and DR の管理操作もここで入る）
   log_id("cloudaudit.googleapis.com/activity")
   OR log_id("cloudaudit.googleapis.com/system_event")
   OR log_id("cloudaudit.googleapis.com/policy")
-  -- (2) Data Access は証跡として必要なサービスだけ（CAS の証明書発行・SCC・Oracle ADB）
+  -- (2) Data Access は証跡として必要なサービスだけ（CAS の証明書発行・SCC・Oracle ADB【想定値】）
+  --     KMS の Data Access（Encrypt / Decrypt など）は資料の方針（管理操作のみ）どおり入れない
   OR (
     log_id("cloudaudit.googleapis.com/data_access")
     AND protoPayload.serviceName=("privateca.googleapis.com" OR "securitycenter.googleapis.com" OR "oracledatabase.googleapis.com")
   )
-  -- (3) サービスのログ（資料 No.5、6、8、13、23、25、26）
+  -- (3) サービスのログ（資料 No.5、6、8、13、21、23、25、26）
   OR log_id("compute.googleapis.com/vpc_flows")
   OR log_id("compute.googleapis.com/firewall")
   OR log_id("loadbalancing.googleapis.com/requests")
   OR log_id("compute.googleapis.com/healthchecks")
   OR log_id("cloudscheduler.googleapis.com/executions")
-  OR log_id("certificatemanager.googleapis.com/certificates_expiry")
-  OR log_id("backupdr.googleapis.com/bdr_backup_plan_jobs")
-  OR resource.type="oracledatabase.googleapis.com/AutonomousDatabase"
+  OR log_id("certificatemanager.googleapis.com/certificates_expiry")             -- 証明書の期限ログ（No.23）
+  OR log_id("compute.googleapis.com/instance_group_manager_events")              -- MIG のヘルス状態の変化（No.21）
+  OR log_id("backupdr.googleapis.com/bdr_backup_restore_jobs")                   -- バックアップ・リストアのジョブ（No.13）
+  OR log_id("backupdr.googleapis.com/bdr_backup_plan_association_source_jobs")   -- 保護対象の関連付けのジョブ（No.13）
+  OR log_id("backupdr.googleapis.com/bdr_backup_plan_jobs")                      -- 【想定値】資料の記載（No.13。今回は出ていない）
+  OR resource.type="oracledatabase.googleapis.com/AutonomousDatabase"            -- 【想定値】ADB のリソースログ（No.26。未契約）
 )
 AND (
   resource.labels.location=~"^asia-northeast2"          -- Flow Logs・FW ログ・Scheduler 実行・ヘルスチェック（ゾーン値）など
@@ -152,7 +175,7 @@ AND (
 
 | シンク | 宛先 | 包含フィルタ |
 |---|---|---|
-| `<sys>-datadog-logs-sink` | `pubsub.googleapis.com/projects/<PJ>/topics/<sys>-datadog-logs` | v1 と同じ（`logs_summary.md` 2 章。資料 7.4 ＋ SCC の Data Access） |
+| `<sys>-datadog-logs-sink` | `pubsub.googleapis.com/projects/<PJ>/topics/<sys>-datadog-logs` | v1（`logs_summary.md` 2 章。資料 7.4 ＋ SCC の Data Access）に、`instance_group_manager_events`、`bdr_backup_restore_jobs`、`bdr_backup_plan_association_source_jobs` を追加（11 章） |
 | `_Default` の除外（任意。資料 7.3） | － | 3.2 または 3.3 の **① の部分だけ**（東京用と大阪用を合わせると、① に当たるログ全部になるため） |
 
 ### 3.5 Terraform との対応
@@ -266,6 +289,7 @@ v2 の h（4999 件 / 35 分、3 台の小さな構成）のうち、**Flow Logs
 | Security Command Center | DATA_WRITE | `CreateNotificationConfig`、`UpdateNotificationConfig` | 必要 | **h（共通）** ＋ Datadog |
 | Oracle ADB | DATA_READ / WRITE | － | 必要 | h / d ＋ Datadog（未検証） |
 | Certificate Manager | ADMIN_READ | `GetCertificate`、`ListCertificates` | 任意 | `_Default` のみ |
+| Cloud KMS | ADMIN_READ / **DATA_READ** | `GetCryptoKey` など（ADMIN_READ）、`Encrypt`・`Decrypt`（**DATA_READ**。CMEK では Compute Engine のサービスエージェント） | 任意（資料: 管理操作のみ） | `_Default` のみ（11.1） |
 | Cloud Storage | DATA_READ / WRITE | `objects.get` / `list` / `create` / `delete` など（4 操作で 10 件） | 任意 | `_Default` のみ |
 | Pub/Sub | DATA_READ / WRITE | **`GetTopic`・`GetSubscription`（Terraform の refresh）は記録された。publish・pull は記録されなかった** | 任意 | `_Default` のみ |
 | OS Login | － | `ListLoginProfiles`（VM のゲストエージェント。設定なしで出る） | 不要（自動） | `_Default` のみ |
@@ -290,13 +314,176 @@ v2 の h（4999 件 / 35 分、3 台の小さな構成）のうち、**Flow Logs
 
 ---
 
-## 9. 未検証
+## 9. 未検証・想定値の一覧
 
-| 項目 | 状態 |
+| 項目 | 状態 | 包含フィルタでの扱い |
+|---|---|---|
+| Certificate Manager の期限ログ（No.23） | **確認済み**（10 章） | 実ログで確認した `log_id` と `location` ラベルで振り分け |
+| Backup and DR の `bdr_backup_plan_jobs`（No.13） | **手動・定期のどちらのバックアップでも出なかった**（定期バックアップは 12/03 23:47 に実行され、`bdr_backup_restore_jobs` に `SCHEDULED_BACKUP` として出た。11.3） | 【想定値】資料どおり残してある（害は無い。不要なら削除可） |
+| Oracle ADB（No.26） | 未契約のため未検証（12 章） | 【想定値】リソースログ・監査ログ・Data Access を入れてある |
+| Policy Denied（No.3） | 拒否を起こす構成（VPC Service Controls など）が無い | 【想定値】`log_id` で入れてある |
+| VPC Peering（No.16） | 未作成。VPC の監査ログはグローバル（地域なし）で確認済み | 【想定値】Admin Activity で入る。地域が無いので東京 |
+| 大阪のログ（Scheduler 以外） | d は Scheduler 1 本の方針 | 【想定値】東京で確認したラベル名に `asia-northeast2` が入る前提 |
+| SCC Findings の Pub/Sub 通知 | **確認済み**（9.1） | ログではないので対象外 |
+| SCC の検出結果のミュート（`SetMute`）の監査ログ | プロジェクトのログには出なかった。検出結果は組織の下のリソース（`organizations/<組織>/sources/...`）なので、組織のログに出ている可能性。組織のログは権限が無く未確認 | － |
+| Datadog（Pub/Sub）への到達の全件確認 | 一部のみ（11.4） | － |
+| `_Default` の除外 | 未適用（削除まで試さなかった） | － |
+
+### 9.1 SCC Findings（No.19）の結果
+
+- VM 作成（12/03 16:21 UTC）から約 15 時間後の **12/04 07:13 UTC に、48 件の Findings がまとめて出た**（Security Health Analytics の定期スキャンと思われる。`findingClass = MISCONFIGURATION`）。
+  - `COMPUTE_VPC_ADVANCED_FLOW_LOGS_DISABLED`（LOW）41 件、`OPEN_RDP_PORT`・`OPEN_SSH_PORT`（HIGH、`default` VPC の既定ルール）、`DEFAULT_NETWORK`、`SKIP_DEFAULT_NETWORK_CREATION_ORG_POLICY`、`COMPUTE_SECURE_BOOT_DISABLED`（MIG の VM）、`OS_LOGIN_DISABLED`。
+- **Pub/Sub 通知（`demo-h-scc-notify-01`、`state="ACTIVE"`）には 07:13:56 から届いた**（約 4 秒後）。メッセージの中身は `finding`、`resource`、`notificationConfigName`。
+- **Cloud Logging には何も出なかった**（Findings の作成はログにならない）。Datadog に送るなら Pub/Sub 通知を使う、という 8 章 No.5 の結論どおり。
+- 検出結果のミュート（`set-mute` で MUTED → UNMUTED）は反映されたが、**プロジェクトの監査ログには出なかった**。検出結果の名前が `organizations/<組織>/sources/<ソース>/locations/global/findings/<ID>` なので、組織の監査ログに書かれている可能性がある（組織の権限が無く未確認）。
+- 削除時: `DeleteMuteConfig`（Admin Activity）、`DeleteNotificationConfig`（Data Access、DATA_WRITE）がプロジェクトに出た。
+
+---
+
+## 10. 証明書の期限ログ（No.23）の詳細
+
+### 10.1 ドキュメントの記載（[Logs and metrics](https://docs.cloud.google.com/certificate-manager/docs/logs-metrics)、検索結果の要約。ページ本文は取得できていない）
+
+| 項目 | 内容 |
 |---|---|
-| v2 フィルタの実シンクでの確認 | 済み（5 章） |
-| Certificate Manager の期限ログ | **出なかった**。`demo-h-cert-02` は 19:20:58 UTC に期限切れになったが、23:20 UTC 時点でも `certificates_expiry` のログは 0 件。出る条件（期限の何日前か、LB などで使われている証明書だけか、など）は【要確認】 |
-| SCC Findings の Pub/Sub 通知 | 23:20 UTC 時点でも Findings 0 件・Pub/Sub 0 件（VM 作成から約 7 時間）。組織から引き継いだ検出サービス（GCE 脆弱性評価など）だけでは出なかった |
-| Datadog（Pub/Sub）に IAM・SCC の監査ログが届くか（v2 反映後） | 確認スクリプトの誤りで未確認（5.1） |
-| `_Default` の除外 | 未適用 |
-| Policy Denied、Peering、Backup and DR、MIG、KMS、ADB | 構成を作っていない |
+| ログ名 | `certificatemanager.googleapis.com%2Fcertificates_expiry` |
+| 状態 | `jsonPayload.state` = `CLOSE_TO_EXPIRY` / `EXPIRED` |
+| 自己管理の証明書 | **期限の 10 日前から、1 日 1 回** `CLOSE_TO_EXPIRY` を出す |
+| Google マネージドの証明書 | 期限の 5〜10 日前から（有効期間と更新による） |
+| 有効化 | 常に有効（設定不要）。ログは期限の情報だけ |
+| 1 日のうちいつ出るか、期限切れのあと出続けるか、LB で使われていない証明書も対象か、リソースの形（地域ラベル） | **記載が見つからない【要確認】** |
+
+- Google のフォーラムに「自分で期限切れの証明書を作ってテストしてもログが出ない」という報告が複数ある（[1](https://discuss.google.dev/t/no-log-for-certificate-expiration-in-certificate-manager/138280)、[2](https://discuss.google.dev/t/certificate-manager-certificates-logs-expiration/189781)）。サポートから正しいログを案内された、という書き込みもある。
+
+### 10.2 今回の結果（12/04 16:33 UTC に確認）
+
+| 時刻（UTC） | 状態 | 対象 | resource.type / `location` | severity |
+|---|---|---|---|---|
+| 12/04 05:41:42 | `EXPIRED` | `demo-h-cert-02`（2 回目。02:29 に期限切れ） | `certificatemanager.googleapis.com/Project` / `asia-northeast1` | WARNING |
+| 12/04 05:41:42 | `CLOSE_TO_EXPIRY` | `demo-h-cert-03`（期限 12/08 23:29） | 同上 / `asia-northeast1` | WARNING |
+| 12/04 06:39:22 | `CLOSE_TO_EXPIRY` | `demo-h-gcert-01`（グローバル、期限 12/08 23:29） | 同上 / `global` | WARNING |
+
+- 出なかったもの: `demo-h-cert-01`（期限まで 19 日。10 日前より前なので正しい）、`demo-h-cert-02` の 1 回目（12/03 16:20 作成、19:20 期限切れ。作成後〜削除まで 1 日 1 回の処理が走らなかった）。
+- 東京のバケットに 3 件とも入った（大阪には 0 件）。`_Default` にも入った（除外なし）。Datadog への到達は、Pub/Sub から取得できた分には含まれず未確認。
+
+**ログの中身**（`jsonPayload`）:
+
+```json
+{
+  "@type": "type.googleapis.com/google.cloud.certificatemanager.logging.v1.CertificatesExpiry",
+  "certificates": ["projects/<プロジェクト番号>/locations/asia-northeast1/certificates/demo-h-cert-03"],
+  "count": "1",
+  "expireTime": "2026-12-09T05:41:42.126018424Z",
+  "state": "CLOSE_TO_EXPIRY"
+}
+```
+
+### 10.3 分かったこと
+
+| # | 内容 |
+|---|---|
+| 1 | **1 日 1 回のバッチ**で出る。リージョン証明書は 05:41 UTC（14:41 JST）、グローバル証明書は 06:39 UTC に出た。届くまで 1〜10 分 |
+| 2 | **LB・証明書マップに付けていない（使われていない）証明書でも出る** |
+| 3 | 期限切れの証明書は、期限切れ後の次のバッチで `EXPIRED` が出る。1 回目の cert-02 が出なかったのは、作成（16:20）から削除（23:31 の作り直し）までの間にバッチ（05:41 頃）が無かったため |
+| 4 | **リソースは `certificatemanager.googleapis.com/Project`**（証明書ごとではなく、プロジェクト × 地域）。`resource.labels.location` に証明書の地域（グローバルは `global`）が入る → 東京用・大阪用の地域の条件（`location=~"^asia-northeast2"`）で振り分けられる。グローバル証明書は東京 |
+| 5 | **証明書名は `jsonPayload.certificates`（配列）** に入る。名前はプロジェクト ID ではなく **プロジェクト番号**。`count` があるので、同じ地域・同じ状態の証明書は 1 件のログにまとめられる可能性がある（今回は 1 件ずつ。リージョンの 2 件は同じ時刻で別エントリだった） |
+| 6 | `expireTime` は証明書の有効期限ではない（cert-03 の期限は 12/08 23:29 だが、ログは 12/09 05:41。`EXPIRED` ではログの時刻と同じ）。意味はドキュメントで未確認。**期限の日時はログからは分からない** |
+| 7 | severity は `WARNING`（`EXPIRED` も `WARNING`） |
+
+### 10.4 運用への影響（クリティカル）
+
+- 期限ログは使える。ただし **1 日 1 回なので、検知は最大で約 1 日遅れる**。期限の 10 日前から出るので、運用上は十分間に合う。
+- 資料 7.4・付録の Datadog の条件を名前で絞る場合は `jsonPayload.certificates:"<sys>-h-cm-"` を使う（`resourceName` や `resource.labels` に証明書名は無い）。複数の証明書が 1 件にまとめられる場合は、h と d の証明書が同じ地域なら混ざりうる（東京・大阪で地域が分かれていれば混ざらない）。
+- アラートの条件: `log_id("certificatemanager.googleapis.com/certificates_expiry") AND jsonPayload.state=("CLOSE_TO_EXPIRY" OR "EXPIRED")`。`EXPIRED` も含める（資料の 7.4 は `CLOSE_TO_EXPIRY` だけの箇所がある）。
+- 期限の日時は分からないので、通知には証明書名だけが入る。期限の日時が必要なら別途 `gcloud certificate-manager certificates describe` などで確認する。
+
+---
+
+## 11. KMS・MIG・Backup and DR の結果
+
+2026-12-03 23:29 UTC に追加（`log-sources/extras.tf`）。すべて東京（h）。
+
+| 資料 No | 作ったもの |
+|---|---|
+| 22 | キーリング `demo-h-kms-ring-01`、鍵 `demo-h-kms-key-01`、CMEK のディスク `demo-h-cmek-disk-01`（web-02 に接続）、KMS の Data Access（ADMIN_READ / DATA_READ / DATA_WRITE）を有効化 |
+| 21 | リージョン MIG `demo-h-mig-01`（1 台）、自動修復用のヘルスチェック `demo-h-mig-hc-01`、専用 FW `demo-h-fw-allow-mig-hc` |
+| 13 | バックアップボールト `demo-h-bkdr-vault-01`（最小強制保持 1 日）、プラン `demo-h-bkdr-plan-01`（毎日・保持 1 日）、関連付け `demo-h-bkdr-bpa-01`（batch-01） |
+
+### 11.1 KMS
+
+| 操作 | ログ | permissionType | 主体 | 必要 |
+|---|---|---|---|---|
+| `CreateKeyRing`、`CreateCryptoKey`、`UpdateCryptoKey`、`SetIamPolicy` | Admin Activity | ADMIN_WRITE | 作業ユーザー | ○ |
+| `GetKeyRing`、`GetCryptoKey`、`GetIamPolicy` | Data Access | ADMIN_READ | 作業ユーザー | × |
+| `Encrypt`、`Decrypt`（CMEK ディスクの作成・接続） | Data Access | **DATA_READ** | **Compute Engine のサービスエージェント**（`service-<番号>@compute-system...`） | × |
+| `Encrypt`、`Decrypt`（gcloud で実行） | Data Access | DATA_READ | 作業ユーザー | × |
+
+- リソースは `cloudkms_keyring` / `cloudkms_cryptokey` で、`location` ラベルに地域が入る → 地域の条件で振り分けられる。
+- Encrypt / Decrypt は **DATA_WRITE ではなく DATA_READ**。`DATA_WRITE` だけ有効にしても暗号化・復号は記録されない。
+- CMEK ディスクの暗号化・復号は、ディスクの作成・接続・VM 起動のときに出た（読み書きのたびではない）。
+- 資料の方針（管理操作のみ）どおり、Data Access は h / d / Datadog に入れない（`_Default` のみ）。
+
+### 11.2 MIG（自動修復）
+
+FW `demo-h-fw-allow-mig-hc` を無効にしてヘルスチェックを失敗させた（23:47、23:56 の 2 回）。
+
+| 時刻 | ログ | 内容 |
+|---|---|---|
+| 23:48:13 | `instance_group_manager_events` | `detailedHealthState: TIMEOUT` |
+| 23:48:20 | `system_event` | `compute.instances.repair.recreateInstance`（`gce_instance`、`zone`） |
+| 23:49:17 | `instance_group_manager_events` | `TIMEOUT`（再作成直後） |
+| 23:49:42 | `instance_group_manager_events` | `HEALTHY` |
+
+- `instance_group_manager_events` は資料に無いログ名。リソースは `gce_instance_group_manager`、`location` に地域が入る → 地域の条件で振り分けられる。**今回、包含フィルタと Datadog に追加した。**
+- 失敗から再作成までは約 30 秒（`unhealthy_threshold` 3 × 10 秒）。
+- MIG の作成は Admin Activity（`regionInstanceGroupManagers.insert`）と System Event（`instanceDistribution`）。
+
+### 11.3 Backup and DR
+
+| 時刻 | ログ | 内容 |
+|---|---|---|
+| 23:31 | `bdr_backup_plan_association_source_jobs` | 関連付けの作成 `CREATE` → `SUCCESSFUL` |
+| 23:32 → 23:40 | `bdr_backup_restore_jobs` | 手動バックアップ `ON_DEMAND_BACKUP`: `RUNNING` → **`FAILED`**（ERROR） |
+| 23:44 → 23:46 | 同上 | `RUNNING` → `SUCCESSFUL`（約 0.69 GiB） |
+| 23:47 → 23:49 | 同上 | **定期バックアップ `SCHEDULED_BACKUP`**: `RUNNING` → `SUCCESSFUL`（毎日 03:00〜09:00 JST の枠の中） |
+| 23:56 → 23:57 | 同上 | `RUNNING` → `SUCCESSFUL` |
+| 12/04 00:04 | `bdr_backup_plan_details`、`bdr_backup_vault_details`、`bdr_protected_resource` | 1 日 1 回のレポート用のログ（プラン・ボールト・保護対象の状態）。資料に無い。レポート用途なので包含フィルタには入れていない（`_Default` のみ） |
+
+- 1 回目の失敗理由: `VM's disk has CMEK/CSEK encryption key set but vault is not CMEK enabled`（batch-01 に CMEK ディスクを付けていたため）。**CMEK のディスクを持つ VM は、CMEK 対応のボールトでないとバックアップできない**。CMEK ディスクを web-02 に付け替えて成功させた。
+- **資料の `bdr_backup_plan_jobs` は、手動・定期のどちらでも出なかった**。バックアップの結果は、定期バックアップも含めて `bdr_backup_restore_jobs` に出た（`jobCategory` = `SCHEDULED_BACKUP` / `ON_DEMAND_BACKUP`）。`bdr_backup_plan_jobs` は【想定値】として残してある。
+- 主なフィールド: `jobCategory`（`ON_DEMAND_BACKUP` など）、`jobStatus`、`backupPlanName`、`backupVaultName`、`backupRule`、`sourceResourceName`（VM 名）、`errorMessage`。
+- リソース: `bdr_backup_restore_jobs` は `backupdr.googleapis.com/BackupDRProject`（`location` = 地域）、関連付けのジョブは `BackupPlanAssociation`（`location` = **ゾーン**）。どちらも `location=~"^asia-northeast2"` で大阪と判定できる。
+- **資料の Datadog アラート（`bdr_backup_plan_jobs` ＋ `jobCategory="SCHEDULED_BACKUP"` ＋ `jobStatus="FAILED"`）は、ログ名が違うので何も拾えない可能性が高い**。`log_id("backupdr.googleapis.com/bdr_backup_restore_jobs") AND jsonPayload.jobStatus="FAILED"`（カテゴリで絞らなければ手動の失敗も拾える）にする。
+
+### 11.4 実際のシンクでの確認（23:56〜00:01）
+
+フィルタ更新（23:50）から 5 分後にイベントを出した。
+
+| ログ | 全件 | 東京 | 大阪 | Datadog（一部のみ） | `_Default` |
+|---|---|---|---|---|---|
+| `bdr_backup_restore_jobs`（RUNNING / SUCCESSFUL） | 2 | 2 | 0 | 2 | 2 |
+| 監査: Backup and DR `TriggerBackup` | 2 | 2 | 0 | 1 | 0 |
+| 監査: KMS `UpdateCryptoKey` | 1 | 1 | 0 | 1 | 0 |
+| Data Access: KMS（Get・Encrypt・Decrypt） | 4 | **0** | 0 | 0 | 4 |
+| `instance_group_manager_events`（TIMEOUT / HEALTHY） | 3 | 3 | 0 | 3 | 3 |
+| System Event: `repair.recreateInstance` | 1 | 1 | 0 | 0 | 0 |
+| 監査: MIG の更新など | 4 | 4 | 0 | 1 | 0 |
+
+- 東京・大阪のバケットは、条件式どおり（必要なものは全部東京、KMS の Data Access は入らない）。
+- Datadog 列は、Pub/Sub から確認のために受け取れた分だけ（受信済みにせずに 1 回取得したので、全件ではない）。0 のものも届いていないとは言えない。
+
+---
+
+## 12. Oracle ADB（No.26）の想定【想定値】
+
+未契約のため、ドキュメントと資料からの想定で包含フィルタに入れた。実際の ADB で確認するまでは全部【想定値】。
+
+| ログ | 想定する条件 | 想定する地域の出どころ | 根拠 |
+|---|---|---|---|
+| 監査: 作成・削除・更新・フェイルオーバーなど | `log_id("cloudaudit.googleapis.com/activity")`（全部入れているので追加不要） | `protoPayload.resourceName` = `projects/<PJ>/locations/<地域>/autonomousDatabases/<名前>` → `/locations/<地域>` で判定 | 他の Google API（Scheduler・CAS・Backup and DR）と同じ形 |
+| Data Access: ウォレットの生成など | `log_id("cloudaudit.googleapis.com/data_access") AND protoPayload.serviceName="oracledatabase.googleapis.com"` | 同上 | 資料 No.4・26 |
+| リソースログ（サービスのイベント・メンテナンス） | `resource.type="oracledatabase.googleapis.com/AutonomousDatabase"` | `resource.labels.location` | Google のドキュメント「View resource logs」（Exadata・VM クラスタ・ADB のリソースログがある）。ログ名は未確認 |
+| DB 内の監査（Unified Auditing） | Cloud Logging には来ない（OCI 側） | － | 資料 A4 |
+
+- 確認するときに見るもの: リソースログのログ名とラベル（`location` があるか）、Data Guard・メンテナンスを示すフィールド、ウォレットの操作が DATA_READ か DATA_WRITE か（資料 未確認 No.8・13）。
+- ラベルに地域が無い形だった場合、大阪の ADB のログが東京に入る。そのときは大阪の条件に `resource.labels.<地域のラベル>` を足す。

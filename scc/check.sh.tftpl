@@ -1,0 +1,44 @@
+# Cloud Run ジョブの中で動く確認スクリプト（Terraform の templatefile で埋め込む）
+# 各 SA になりすまして、SCC の監査ログ・SCC API を読めるかを 1 行ずつ出す
+#   RESULT|<SA>|<確認>|OK/NG|<件数 or 終了コード>|<1 件目 or エラー>
+# 実行時の上書き: MODE=denied で「権限の無い SA による SCC 書き込み」を試す（Admin Activity に拒否が残るか）
+set -u
+P="${project}"
+FRESH="$${FRESHNESS:-${freshness}}"
+VIEWERS="$${VIEWERS:-${viewers}}"
+MODE="$${MODE:-read}"
+
+F_ACT='logName="projects/'$P'/logs/cloudaudit.googleapis.com%2Factivity" AND protoPayload.serviceName="securitycenter.googleapis.com"'
+F_DA='logName="projects/'$P'/logs/cloudaudit.googleapis.com%2Fdata_access" AND protoPayload.serviceName="securitycenter.googleapis.com"'
+FMT='value(timestamp,protoPayload.methodName)'
+
+run() {
+  label=$1; sa=$2; name=$3; shift 3
+  out=$("$@" --project="$P" --impersonate-service-account="$sa" --verbosity=error 2>&1); rc=$?
+  out=$(printf '%s\n' "$out" | grep -v '^WARNING')
+  if [ $rc -eq 0 ]; then
+    n=$(printf '%s\n' "$out" | grep -c .)
+    echo "RESULT|$label|$name|OK|n=$n|$(printf '%s\n' "$out" | head -1 | tr '\t' ' ')"
+  else
+    echo "RESULT|$label|$name|NG|rc=$rc|$(printf '%s' "$out" | tr '\n' ' ' | cut -c1-400)"
+  fi
+}
+
+echo "START mode=$MODE freshness=$FRESH $(date -u +%FT%TZ)"
+for kv in $VIEWERS; do
+  label=$${kv%%=*}; sa=$${kv#*=}
+  if [ "$MODE" = "denied" ]; then
+    run "$label" "$sa" scc_create_mute gcloud scc muteconfigs create "scc-lv-denied-$label" --location=global \
+      --filter='category="OPEN_TELNET_PORT"' --type=static --description=denied-test --format='value(name)'
+    continue
+  fi
+  # 1) プロジェクトを指定して読む（コンソールのログエクスプローラの既定と同じ。_Required と _Default を横断）
+  run "$label" "$sa" activity_project   gcloud logging read "$F_ACT" --freshness="$FRESH" --limit=50 --format="$FMT"
+  run "$label" "$sa" data_access_project gcloud logging read "$F_DA" --freshness="$FRESH" --limit=50 --format="$FMT"
+  # 2) ビューを指定して読む
+  run "$label" "$sa" activity_required_alllogs gcloud logging read "$F_ACT" --bucket=_Required --location=global --view=_AllLogs --freshness="$FRESH" --limit=50 --format="$FMT"
+  run "$label" "$sa" data_access_default_alllogs gcloud logging read "$F_DA" --bucket=_Default --location=global --view=_AllLogs --freshness="$FRESH" --limit=50 --format="$FMT"
+  # 3) SCC API の参照（SCC の READ 権限の確認）
+  run "$label" "$sa" scc_list_muteconfigs gcloud scc muteconfigs list --location=global --format='value(name)'
+done
+echo "END $(date -u +%FT%TZ)"

@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>パッチ配信の動作検証サマリ（Yum／WSUS）</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1b; --muted: #5f5f5a; --line: #d8d8d2;
+    --accent: #2f5fd0; --accent-soft: #e6edfb;
+    --ok: #1f7a4d; --ok-soft: #e3f3ea; --warn: #9a5b00; --warn-soft: #fbf0dc;
+    --ng: #b3261e; --ng-soft: #fbe5e3;
+    --net: #eef3ee; --net-line: #7fa58a; --inet: #f3eefb; --inet-line: #8b74c9;
+    --win: #e8f1fb; --win-line: #3c7fc4;
+    --code-bg: #f0f0ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161716; --panel: #1f201f; --ink: #ececea; --muted: #a8a8a2; --line: #3a3b39;
+      --accent: #8fb0ff; --accent-soft: #24304a;
+      --ok: #6fd39f; --ok-soft: #1d3329; --warn: #f0b45a; --warn-soft: #3a2e1a;
+      --ng: #ff8a80; --ng-soft: #3d2220;
+      --net: #1d2a21; --net-line: #5f8f6d; --inet: #29233a; --inet-line: #a48fe0;
+      --win: #1c2836; --win-line: #6aa6e6;
+      --code-bg: #2a2b29;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161716; --panel: #1f201f; --ink: #ececea; --muted: #a8a8a2; --line: #3a3b39;
+    --accent: #8fb0ff; --accent-soft: #24304a;
+    --ok: #6fd39f; --ok-soft: #1d3329; --warn: #f0b45a; --warn-soft: #3a2e1a;
+    --ng: #ff8a80; --ng-soft: #3d2220;
+    --net: #1d2a21; --net-line: #5f8f6d; --inet: #29233a; --inet-line: #a48fe0;
+    --win: #1c2836; --win-line: #6aa6e6;
+    --code-bg: #2a2b29;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
+    line-height: 1.7; font-size: 15px; }
+  header, main, footer { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 36px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 14px; }
+  h2 { font-size: 1.2rem; margin: 4px 0 10px; }
+  h3 { font-size: 1.02rem; margin: 22px 0 8px; }
+  p { margin: 8px 0; }
+  .muted { color: var(--muted); }
+  code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: .83rem; line-height: 1.55; margin: 8px 0; }
+  pre code { background: none; padding: 0; }
+  .table-wrap { overflow-x: auto; margin: 8px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .87rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); font-weight: 600; white-space: nowrap; }
+  td.c { text-align: center; white-space: nowrap; }
+  .pill { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: .76rem; font-weight: 600; white-space: nowrap; }
+  .done { background: var(--ok-soft); color: var(--ok); }
+  .todo { background: var(--warn-soft); color: var(--warn); }
+  .ask  { background: var(--ng-soft); color: var(--ng); }
+  .info { background: var(--accent-soft); color: var(--accent); }
+  .callout { border-left: 4px solid var(--warn); background: var(--warn-soft); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  .callout.ng { border-color: var(--ng); background: var(--ng-soft); }
+  .callout.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 10px 0; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--panel); }
+  .card h4 { margin: 0 0 6px; font-size: .96rem; }
+  .card ul { margin: 4px 0 0; padding-left: 1.2em; font-size: .87rem; }
+  .card button.go { margin-top: 8px; font: inherit; font-size: .82rem; color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+
+  /* tabs */
+  .tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0 0; border-bottom: 1px solid var(--line); display: flex; gap: 4px; overflow-x: auto; }
+  .tabs button { font: inherit; font-size: .9rem; color: var(--muted); background: none; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected="true"] { color: var(--ink); background: var(--panel); border-color: var(--line); font-weight: 600; margin-bottom: -1px; }
+  .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .tabs .badge { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .b-done { background: var(--ok); } .b-todo { background: var(--warn); } .b-info { background: var(--accent); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-top: none; border-radius: 0 0 10px 10px; padding: 20px 22px; margin-bottom: 24px; }
+  .js .panel[hidden] { display: none; }
+  .nojs .panel { border-top: 1px solid var(--line); border-radius: 10px; margin-top: 16px; }
+
+  figure { margin: 10px 0; }
+  figcaption { font-size: .82rem; color: var(--muted); margin-top: 4px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: inherit; fill: var(--ink); font-size: 13px; }
+  svg .sub { fill: var(--muted); font-size: 11px; }
+  svg .b { font-weight: 700; }
+  svg .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+  svg .vm { fill: var(--panel); stroke: var(--accent); stroke-width: 1.8; }
+  svg .wvm { fill: var(--win); stroke: var(--win-line); stroke-width: 1.8; }
+  svg .todo-vm { stroke-dasharray: 6 3; }
+  svg .net { fill: var(--net); stroke: var(--net-line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  svg .inet { fill: var(--inet); stroke: var(--inet-line); stroke-width: 1.5; }
+  svg .fa { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+  svg .fb { stroke: var(--ok); stroke-width: 2.2; fill: none; }
+  svg .fc { stroke: var(--warn); stroke-width: 2.2; fill: none; }
+  svg .fd { stroke: var(--win-line); stroke-width: 2.2; fill: none; }
+  svg .deny { stroke: var(--ng); stroke-width: 2; fill: none; stroke-dasharray: 3 4; }
+  svg .step { fill: var(--accent); } svg .stept { fill: #fff; font-weight: 700; font-size: 12px; }
+  svg .icon { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .82rem; color: var(--muted); margin-top: 6px; }
+  .legend span::before { content: ""; display: inline-block; width: 22px; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+  .l-a::before { border-color: var(--accent) !important; } .l-b::before { border-color: var(--ok) !important; }
+  .l-c::before { border-color: var(--warn) !important; } .l-d::before { border-color: var(--win-line) !important; }
+  .l-x::before { border-color: var(--ng) !important; border-top-style: dotted !important; }
+  .theme-btn { float: right; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font-size: .8rem; cursor: pointer; }
+  footer { color: var(--muted); font-size: .82rem; padding-bottom: 40px; }
+  input[type=checkbox] { width: 16px; height: 16px; vertical-align: middle; accent-color: var(--ok); }
+  .progress { font-size: .85rem; color: var(--muted); }
+  @media (max-width: 760px) { .panel { padding: 16px 12px; } h1 { font-size: 1.3rem; } }
+</style>
+</head>
+<body class="nojs">
+<header>
+  <button class="theme-btn" id="themeBtn" type="button">表示: 自動</button>
+  <h1>パッチ配信の動作検証サマリ</h1>
+  <p class="lead">Yum サーバ・RHEL クライアント・WSUS・WSUS から KB を受け取る Windows サーバが動くことを、<strong>疎通とメタデータの取得</strong>までで確かめるために必要なこと。パッチ本体の大量ダウンロードはしない。</p>
+  <p class="progress"><span class="pill done">実施済み</span> 第 1 段階（Linux）で確認済み　<span class="pill todo">これから</span> 第 2 段階（Windows）で行う　<span class="pill ask">要確認</span> 仕様の確認や判断が必要</p>
+</header>
+
+<main>
+<div class="tabs" role="tablist" aria-label="検証対象">
+  <button role="tab" id="t-all" aria-controls="p-all" aria-selected="true"><span class="badge b-info"></span>全体</button>
+  <button role="tab" id="t-yum" aria-controls="p-yum" aria-selected="false"><span class="badge b-done"></span>Yum サーバ</button>
+  <button role="tab" id="t-rhel" aria-controls="p-rhel" aria-selected="false"><span class="badge b-done"></span>RHEL クライアント</button>
+  <button role="tab" id="t-wsus" aria-controls="p-wsus" aria-selected="false"><span class="badge b-todo"></span>WSUS</button>
+  <button role="tab" id="t-win" aria-controls="p-win" aria-selected="false"><span class="badge b-todo"></span>Windows クライアント</button>
+  <button role="tab" id="t-list" aria-controls="p-list" aria-selected="false"><span class="badge b-info"></span>チェックリスト</button>
+</div>
+
+<!-- =================================================================== 全体 -->
+<section class="panel" role="tabpanel" id="p-all" aria-labelledby="t-all">
+  <h2>全体構成</h2>
+  <p>インターネットに出られるのは Yum サーバ（兼 Squid）だけ。RHEL は Yum サーバの httpd から、Windows は WSUS からパッチを受け取る。WSUS は Squid を通して Microsoft Update と同期する。</p>
+  <figure>
+    <svg viewBox="0 0 1000 600" role="img" aria-label="全体構成図">
+      <defs>
+        <marker id="mA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+        <marker id="mB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/></marker>
+        <marker id="mC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker>
+        <marker id="mD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--win-line)"/></marker>
+      </defs>
+      <!-- internet -->
+      <rect class="inet" x="20" y="14" width="960" height="84" rx="10"/>
+      <text class="b" x="36" y="36">インターネット</text>
+      <rect class="box" x="140" y="44" width="300" height="44" rx="6"/>
+      <text class="b" x="154" y="64">Google Cloud RHUI</text>
+      <text class="sub" x="154" y="80">rhui.googlecloud.com（クライアント証明書）</text>
+      <rect class="box" x="560" y="44" width="300" height="44" rx="6"/>
+      <text class="b" x="574" y="64">Microsoft Update</text>
+      <text class="sub" x="574" y="80">sws.update.microsoft.com ほか</text>
+
+      <rect class="box" x="20" y="116" width="960" height="470" rx="10"/>
+      <text class="b" x="36" y="138">VPC ptc-vpc（asia-northeast1）</text>
+      <rect class="box" x="420" y="128" width="150" height="34" rx="6"/>
+      <text class="b" x="434" y="150">Cloud NAT</text>
+
+      <!-- svc subnet -->
+      <rect class="net" x="40" y="176" width="920" height="118" rx="8"/>
+      <text class="b" x="56" y="198">ptc-svc-subnet 10.30.0.0/24</text>
+      <text class="sub" x="56" y="214">NAT でインターネットに出られる</text>
+      <rect class="vm" x="300" y="210" width="400" height="74" rx="8"/>
+      <text class="b" x="316" y="232">ptc-yum（RHEL 8.10）10.30.0.10</text>
+      <text class="sub" x="316" y="250">httpd :80　/repo/RHEL8・/repo/RHEL10</text>
+      <text class="sub" x="316" y="268">squid :3128　Microsoft Update のドメインだけ中継</text>
+
+      <!-- client subnet -->
+      <rect class="net" x="40" y="314" width="920" height="258" rx="8"/>
+      <text class="b" x="56" y="336">ptc-client-subnet 10.30.1.0/24（閉域：VPC の外へは出られない）</text>
+      <rect class="vm" x="60" y="352" width="200" height="64" rx="8"/>
+      <text class="b" x="74" y="374">ptc-cli-rhel8</text>
+      <text class="sub" x="74" y="392">RHEL 8.10　10.30.1.2</text>
+      <rect class="vm" x="60" y="430" width="200" height="64" rx="8"/>
+      <text class="b" x="74" y="452">ptc-cli-rhel102</text>
+      <text class="sub" x="74" y="470">RHEL 10.2 EUS　10.30.1.3</text>
+
+      <rect class="wvm todo-vm" x="420" y="390" width="220" height="74" rx="8"/>
+      <text class="b" x="434" y="412">ptc-wsus（WS2022）</text>
+      <text class="sub" x="434" y="430">10.30.1.10（予定）</text>
+      <text class="sub" x="434" y="448">WSUS :8530　WID</text>
+
+      <rect class="wvm todo-vm" x="740" y="352" width="200" height="64" rx="8"/>
+      <text class="b" x="754" y="374">ptc-ad（WS2022）</text>
+      <text class="sub" x="754" y="392">10.30.1.20（予定）DC・DNS</text>
+      <rect class="wvm todo-vm" x="740" y="490" width="200" height="64" rx="8"/>
+      <text class="b" x="754" y="512">ptc-win（WS2022）</text>
+      <text class="sub" x="754" y="530">10.30.1.30（予定）ドメイン参加</text>
+
+      <!-- flows -->
+      <path class="fa" d="M440 210 L470 162" marker-end="url(#mA)"/>
+      <path class="fa" d="M470 128 L300 88" marker-end="url(#mA)"/>
+      <path class="fc" d="M600 210 L520 162" marker-end="url(#mC)"/>
+      <path class="fc" d="M520 128 L700 88" marker-end="url(#mC)"/>
+      <path class="fb" d="M260 384 L380 284" marker-end="url(#mB)"/>
+      <path class="fb" d="M260 462 L400 284" marker-end="url(#mB)"/>
+      <path class="fc" d="M560 390 L590 284" marker-end="url(#mC)"/>
+      <path class="fd" d="M738 390 L642 420" marker-end="url(#mD)"/>
+      <path class="fd" d="M738 520 L642 445" marker-end="url(#mD)"/>
+      <path class="deny" d="M840 352 L840 300 L900 98"/>
+      <text class="sub" x="852" y="312" style="fill:var(--ng)">直接は出られない</text>
+      <text class="sub" x="650" y="380">:8530（WSUS）</text>
+      <text class="sub" x="276" y="350">:80（dnf）</text>
+      <text class="sub" x="586" y="320">:3128</text>
+    </svg>
+    <figcaption>点線の枠はこれから作るサーバ。IP アドレスは予定。</figcaption>
+  </figure>
+  <div class="legend"><span class="l-a">RHUI から取得</span><span class="l-b">Yum の配信（HTTP :80）</span><span class="l-c">Squid 経由（:3128）</span><span class="l-d">WSUS の配信（:8530）</span><span class="l-x">拒否</span></div>
+
+  <h3>何をもって「動作した」とするか</h3>
+  <div class="grid">
+    <div class="card"><h4>Yum サーバ <span class="pill done">実施済み</span></h4><ul><li>RHUI の repomd.xml を証明書つきで取れる</li><li>httpd で /repo を配れる</li><li>Squid が許可ドメインだけ中継する</li></ul><button class="go" data-tab="t-yum" type="button">詳細へ</button></div>
+    <div class="card"><h4>RHEL クライアント <span class="pill done">実施済み</span></h4><ul><li>Yum サーバの repomd.xml を取れる</li><li>dnf makecache、check-update が通る</li><li>インターネットには直接出られない</li></ul><button class="go" data-tab="t-rhel" type="button">詳細へ</button></div>
+    <div class="card"><h4>WSUS <span class="pill todo">これから</span></h4><ul><li>Squid 経由で Microsoft Update と同期できる（メタデータだけ）</li><li>8530 番でクライアントに公開できる</li><li>クライアントが登録・報告してくる</li></ul><button class="go" data-tab="t-wsus" type="button">詳細へ</button></div>
+    <div class="card"><h4>Windows クライアント <span class="pill todo">これから</span></h4><ul><li>WSUS の設定がポリシーで入る（AD／レジストリ）</li><li>WSUS の 8530 番に届き、スキャンが成功する</li><li>必要な KB の一覧が出る（ダウンロードはしない）</li></ul><button class="go" data-tab="t-win" type="button">詳細へ</button></div>
+  </div>
+
+  <h3>第 2 段階で追加するもの</h3>
+  <div class="table-wrap"><table>
+    <tr><th>種類</th><th>追加するもの</th><th>理由</th><th>状態</th></tr>
+    <tr><td>VM</td><td>ptc-wsus（Windows Server 2022、e2-standard-2 以上、ディスク 100GB 程度）</td><td>WSUS＋WID はメモリ 4GB 以上が目安。メタデータだけならディスクは小さくてよい</td><td class="c"><span class="pill todo">これから</span></td></tr>
+    <tr><td>VM</td><td>ptc-ad（WS2022、e2-medium）、ptc-win（WS2022、e2-medium）</td><td>AD の GPO で WSUS の設定を配る。AD サーバ自身も KB を受け取る対象</td><td class="c"><span class="pill todo">これから</span></td></tr>
+    <tr><td>ファイアウォール</td><td>IAP → Windows の tcp:3389（RDP）</td><td>Windows の操作は IAP トンネル経由の RDP（外部 IP なし）</td><td class="c"><span class="pill todo">これから</span></td></tr>
+    <tr><td>ファイアウォール</td><td>client サブネット → ptc-wsus の tcp:8530</td><td>Windows クライアントが WSUS からメタデータとファイルを取る</td><td class="c"><span class="pill todo">これから</span></td></tr>
+    <tr><td>ファイアウォール</td><td>client サブネット → ptc-ad の DNS・Kerberos・LDAP・SMB・RPC（53, 88, 135, 389, 445, 464, 636, 3268, 49152-65535）</td><td>ドメイン参加と GPO の適用に必要</td><td class="c"><span class="pill todo">これから</span></td></tr>
+    <tr><td>ファイアウォール</td><td>Windows → 35.190.247.13（kms.windows.googlecloud.com）tcp:1688 の外向き許可</td><td>Windows のライセンス認証。今の「外向きは全部拒否」のままだと認証できない</td><td class="c"><span class="pill ask">要確認</span></td></tr>
+    <tr><td>サブネット</td><td>client サブネットの限定公開の Google アクセス（PGA）を有効にするか</td><td>外部 IP のない Windows が KMS に届くには PGA が必要とされる。閉域の条件と両立するか判断が必要</td><td class="c"><span class="pill ask">要確認</span></td></tr>
+    <tr><td>Squid</td><td><code>windowsupdate.microsoft.com</code>、<code>.windowsupdate.microsoft.com</code> を許可に追加</td><td>Microsoft が WSUS の上流接続先として挙げているが、今の ACL にない</td><td class="c"><span class="pill todo">これから</span></td></tr>
+    <tr><td>DNS</td><td>Cloud DNS の転送ゾーン（ドメイン名 → ptc-ad）か、各 Windows の DNS を ptc-ad に向ける</td><td>ドメイン参加には AD の DNS で名前解決できる必要がある</td><td class="c"><span class="pill todo">これから</span></td></tr>
+    <tr><td>見積もり</td><td>Windows のライセンス料を含めた費用を COST.md に追記</td><td>Windows は時間単位のライセンス料がかかる。適用前に確認する</td><td class="c"><span class="pill todo">これから</span></td></tr>
+  </table></div>
+</section>
+
+<!-- =================================================================== Yum -->
+<section class="panel" role="tabpanel" id="p-yum" aria-labelledby="t-yum" hidden>
+  <h2>Yum サーバ（ptc-yum、RHEL 8.10） <span class="pill done">実施済み</span></h2>
+  <p>RHUI からメタデータを取れること、httpd で配れること、Squid が WSUS 用に使えることを確かめる。<code>scripts/check-yum.sh</code> で 29 件すべて PASS。</p>
+  <figure>
+    <svg viewBox="0 0 1000 230" role="img" aria-label="Yum サーバで確認する経路">
+      <defs><marker id="mA2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+      <marker id="mC2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker></defs>
+      <rect class="inet" x="20" y="20" width="250" height="80" rx="8"/>
+      <text class="b" x="36" y="46">RHUI</text>
+      <text class="sub" x="36" y="66">証明書なし → 403</text>
+      <text class="sub" x="36" y="84">証明書あり → 200（repomd.xml）</text>
+      <rect class="vm" x="370" y="20" width="270" height="190" rx="8"/>
+      <text class="b" x="386" y="46">ptc-yum</text>
+      <!-- server icon -->
+      <rect class="icon" x="560" y="34" width="56" height="16" rx="2"/><rect class="icon" x="560" y="54" width="56" height="16" rx="2"/><circle cx="568" cy="42" r="2" fill="var(--ok)"/><circle cx="568" cy="62" r="2" fill="var(--ok)"/>
+      <text class="sub" x="386" y="90">① curl＋証明書 → RHUI</text>
+      <text class="sub" x="386" y="110">② createrepo_c → /repo/…/repodata</text>
+      <text class="sub" x="386" y="130">③ httpd :80（DocumentRoot /repo）</text>
+      <text class="sub" x="386" y="150">④ SELinux：httpd_sys_content_t</text>
+      <text class="sub" x="386" y="170">⑤ squid :3128 の設定と起動</text>
+      <text class="sub" x="386" y="190">⑥ ディスク使用率</text>
+      <rect class="inet" x="740" y="20" width="240" height="80" rx="8"/>
+      <text class="b" x="756" y="46">Microsoft Update</text>
+      <text class="sub" x="756" y="66">許可ドメイン → 中継</text>
+      <text class="sub" x="756" y="84">それ以外 → 403</text>
+      <rect class="box" x="740" y="130" width="240" height="80" rx="8"/>
+      <text class="b" x="756" y="156">クライアント（10.30.1.0/24）</text>
+      <text class="sub" x="756" y="176">:80 で repomd.xml</text>
+      <text class="sub" x="756" y="194">:3128 でプロキシ</text>
+      <path class="fa" d="M368 60 L272 60" marker-end="url(#mA2)"/>
+      <path class="fc" d="M642 60 L738 60" marker-end="url(#mC2)"/>
+      <path class="fa" d="M738 170 L642 170" marker-end="url(#mA2)"/>
+    </svg>
+  </figure>
+  <h3>確認すること</h3>
+  <div class="table-wrap"><table>
+    <tr><th>観点</th><th>確認方法</th><th>期待値</th></tr>
+    <tr><td>RHUI に出られる（NAT）</td><td><code>getent ahostsv4 rhui.googlecloud.com</code></td><td>IP が返る</td></tr>
+    <tr><td>証明書でメタデータを取れる</td><td><code>curl --cacert ca.crt --cert content.crt --key key.pem https://rhui.googlecloud.com/pulp/content/content/dist/rhel8/rhui/8/x86_64/baseos/os/repodata/repomd.xml</code></td><td>200（証明書なしは 403）</td></tr>
+    <tr><td>RHEL 10.2 のメタデータ</td><td>RHEL 10 の証明書で <code>…/eus/rhel10/rhui/10.2/x86_64/{baseos,appstream}/os/repodata/repomd.xml</code></td><td>200</td></tr>
+    <tr><td>repodata がある</td><td><code>ls /repo/RHEL{8,10}/{baseos,appstream}/repodata/repomd.xml</code></td><td>4 つ</td></tr>
+    <tr><td>httpd で配れる</td><td><code>curl -w '%{http_code}' http://10.30.0.10/RHEL8/baseos/repodata/repomd.xml</code></td><td>200</td></tr>
+    <tr><td>SELinux</td><td><code>find /repo ! -context '*:httpd_sys_content_t:*' | wc -l</code></td><td>0</td></tr>
+    <tr><td>Squid の設定</td><td><code>squid -k parse</code>、<code>systemctl is-active squid</code></td><td>エラーなし、active</td></tr>
+    <tr><td>Squid の中継（Yum サーバ上で）</td><td><code>curl -x http://127.0.0.1:3128 -I http://download.windowsupdate.com/</code></td><td>200／302 など（403 でない）</td></tr>
+  </table></div>
+  <p class="muted">詳しくは yum-patch-settings-check.md、scripts/check-yum.sh。</p>
+</section>
+
+<!-- =================================================================== RHEL -->
+<section class="panel" role="tabpanel" id="p-rhel" aria-labelledby="t-rhel" hidden>
+  <h2>RHEL クライアント（RHEL 8.10／RHEL 10.2） <span class="pill done">実施済み</span></h2>
+  <p>Yum サーバだけを見て、メタデータを取れること。<code>scripts/check-client.sh</code> で 2 台とも 18 件すべて PASS。</p>
+  <figure>
+    <svg viewBox="0 0 1000 210" role="img" aria-label="RHEL クライアントで確認する経路">
+      <defs><marker id="mB3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/></marker></defs>
+      <rect class="vm" x="20" y="20" width="330" height="170" rx="8"/>
+      <text class="b" x="36" y="46">RHEL クライアント</text>
+      <!-- terminal icon -->
+      <rect class="icon" x="290" y="30" width="44" height="32" rx="3"/><path class="icon" d="M298 40 L306 46 L298 52"/><line class="icon" x1="310" y1="54" x2="322" y2="54"/>
+      <text class="sub" x="36" y="74">rh-cloud.repo / google-cloud.repo：enabled=0</text>
+      <text class="sub" x="36" y="94">local-rhelN.repo：baseos / appstream</text>
+      <text class="sub" x="36" y="114">gpgcheck=1</text>
+      <text class="sub" x="36" y="140">① curl で repomd.xml</text>
+      <text class="sub" x="36" y="160">② dnf makecache / check-update</text>
+      <text class="sub" x="36" y="180">③ dnf --assumeno（依存解決だけ）</text>
+      <rect class="vm" x="470" y="20" width="250" height="90" rx="8"/>
+      <text class="b" x="486" y="46">ptc-yum :80</text>
+      <text class="sub" x="486" y="66">/RHELN/baseos/repodata/</text>
+      <text class="sub" x="486" y="84">/RHELN/appstream/repodata/</text>
+      <rect class="inet" x="780" y="20" width="200" height="90" rx="8"/>
+      <text class="b" x="796" y="46">RHUI／Google</text>
+      <text class="sub" x="796" y="66">curl -m 8 →</text>
+      <text class="sub" x="796" y="84">タイムアウト（rc=28）</text>
+      <path class="fb" d="M352 70 L468 70" marker-end="url(#mB3)"/>
+      <path class="deny" d="M352 150 L760 150 L860 110"/>
+      <text class="sub" x="560" y="142" style="fill:var(--ng)">閉域（外へは出られない）</text>
+    </svg>
+  </figure>
+  <h3>確認すること</h3>
+  <div class="table-wrap"><table>
+    <tr><th>観点</th><th>確認方法</th><th>期待値</th></tr>
+    <tr><td>標準の repo が無効</td><td><code>grep -c '^enabled *= *1' /etc/yum.repos.d/rh-cloud.repo</code></td><td>0</td></tr>
+    <tr><td>有効な repo</td><td><code>dnf repolist --enabled</code></td><td>local-rhelN-baseos、local-rhelN-appstream だけ</td></tr>
+    <tr><td>Yum サーバに届く</td><td><code>curl -w '%{http_code}' http://10.30.0.10/RHEL8/baseos/repodata/repomd.xml</code></td><td>200</td></tr>
+    <tr><td>メタデータの取得</td><td><code>dnf clean all; dnf makecache</code></td><td>終了コード 0</td></tr>
+    <tr><td>更新の確認</td><td><code>dnf check-update</code></td><td>0（更新なし）か 100（更新あり）</td></tr>
+    <tr><td>依存の解決</td><td><code>dnf --assumeno reinstall which</code></td><td>"Operation aborted."（ダウンロード前に止まる）</td></tr>
+    <tr><td>モジュール（RHEL 8）</td><td><code>dnf module list nginx</code></td><td>ストリームが 6 つ出る</td></tr>
+    <tr><td>閉域</td><td><code>curl -m 8 https://rhui.googlecloud.com/</code></td><td>タイムアウト（rc=28）</td></tr>
+  </table></div>
+</section>
+
+<!-- =================================================================== WSUS -->
+<section class="panel" role="tabpanel" id="p-wsus" aria-labelledby="t-wsus" hidden>
+  <h2>WSUS（ptc-wsus、Windows Server 2022） <span class="pill todo">これから</span></h2>
+  <p>Squid 経由で Microsoft Update と<strong>メタデータだけ</strong>同期し、8530 番でクライアントに公開できることを確かめる。更新プログラムは承認しないので、ファイルはダウンロードされない。</p>
+  <figure>
+    <svg viewBox="0 0 1000 280" role="img" aria-label="WSUS の同期と公開">
+      <defs><marker id="mC4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker>
+      <marker id="mD4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--win-line)"/></marker></defs>
+      <rect class="wvm todo-vm" x="20" y="20" width="330" height="240" rx="8"/>
+      <text class="b" x="36" y="46">ptc-wsus</text>
+      <!-- window icon -->
+      <rect class="icon" x="290" y="30" width="44" height="34" rx="3"/><line class="icon" x1="290" y1="40" x2="334" y2="40"/><line class="icon" x1="312" y1="40" x2="312" y2="64"/>
+      <text class="sub" x="36" y="74">① 役割：UpdateServices（WID）</text>
+      <text class="sub" x="36" y="94">② wsusutil postinstall CONTENT_DIR=…</text>
+      <text class="sub" x="36" y="114">③ 上流：Microsoft Update</text>
+      <text class="sub" x="36" y="134">　 プロキシ 10.30.0.10:3128</text>
+      <text class="sub" x="36" y="154">④ 製品：Windows Server 2022 だけ</text>
+      <text class="sub" x="36" y="174">　 分類：重要・セキュリティなど</text>
+      <text class="sub" x="36" y="194">⑤ 同期（メタデータのみ）</text>
+      <text class="sub" x="36" y="214">⑥ IIS WsusPool :8530</text>
+      <text class="sub" x="36" y="234">更新は承認しない＝ファイルを取らない</text>
+      <rect class="vm" x="420" y="20" width="200" height="90" rx="8"/>
+      <text class="b" x="436" y="46">Squid（ptc-yum）</text>
+      <text class="sub" x="436" y="66">:3128</text>
+      <text class="sub" x="436" y="84">access.log で確認</text>
+      <rect class="inet" x="700" y="20" width="280" height="90" rx="8"/>
+      <text class="b" x="716" y="46">Microsoft Update</text>
+      <text class="sub" x="716" y="66">sws.update.microsoft.com</text>
+      <text class="sub" x="716" y="84">（ServerSyncWebService、443）</text>
+      <rect class="wvm todo-vm" x="700" y="160" width="280" height="100" rx="8"/>
+      <text class="b" x="716" y="186">Windows クライアント</text>
+      <text class="sub" x="716" y="206">http://10.30.1.10:8530/</text>
+      <text class="sub" x="716" y="224">ClientWebService/client.asmx</text>
+      <text class="sub" x="716" y="242">selfupdate/wuident.cab</text>
+      <path class="fc" d="M352 65 L418 65" marker-end="url(#mC4)"/>
+      <path class="fc" d="M622 65 L698 65" marker-end="url(#mC4)"/>
+      <text class="sub" x="630" y="56">CONNECT 443</text>
+      <path class="fd" d="M698 210 L352 210" marker-end="url(#mD4)"/>
+      <text class="sub" x="470" y="202">:8530（スキャンと報告）</text>
+    </svg>
+  </figure>
+
+  <h3>準備（設定）</h3>
+<pre><code># 役割のインストールと初期設定（PowerShell、管理者）
+Install-WindowsFeature UpdateServices -IncludeManagementTools
+&amp; "C:\Program Files\Update Services\Tools\wsusutil.exe" postinstall CONTENT_DIR=C:\WSUS
+
+# 上流は Microsoft Update、Squid をプロキシにする
+$w = Get-WsusServer
+$c = $w.GetConfiguration()
+$c.SyncFromMicrosoftUpdate = $true
+$c.UseProxy = $true; $c.ProxyName = "10.30.0.10"; $c.ProxyServerPort = 3128
+$c.AllUpdateLanguagesEnabled = $false; $c.SetEnabledUpdateLanguages("en")   # 言語を絞る（必要なら ja も）
+$c.Save()
+
+# 製品と分類のカタログだけ先に同期する（数分）
+$s = $w.GetSubscription(); $s.StartSynchronizationForCategoryOnly()
+
+# 製品・分類を絞る（メタデータの量を減らす）
+Get-WsusProduct | Set-WsusProduct -Disable
+Get-WsusProduct | Where-Object { $_.Product.Title -eq "Microsoft Server operating system-21H2" } | Set-WsusProduct
+Get-WsusClassification | Where-Object { $_.Classification.Title -in "Critical Updates","Security Updates" } | Set-WsusClassification</code></pre>
+  <p class="muted">Windows Server 2022 の製品名は WSUS 上で "Microsoft Server operating system-21H2"。設定は WSUS のコンソールでもできる。</p>
+
+  <h3>確認すること</h3>
+  <div class="table-wrap"><table>
+    <tr><th>観点</th><th>確認方法（PowerShell）</th><th>期待値</th></tr>
+    <tr><td>Squid に届く</td><td><code>Test-NetConnection 10.30.0.10 -Port 3128</code></td><td>TcpTestSucceeded : True</td></tr>
+    <tr><td>Squid 経由で Microsoft Update に届く</td><td><code>Invoke-WebRequest https://sws.update.microsoft.com/ServerSyncWebService/ServerSyncWebService.asmx -Proxy http://10.30.0.10:3128 -UseBasicParsing</code></td><td>HTTP の応答が返る（プロキシの 403 でない）</td></tr>
+    <tr><td>Squid で許可されている</td><td>Yum サーバで <code>sudo tail /var/log/squid/access.log</code></td><td><code>TCP_TUNNEL/200 CONNECT sws.update.microsoft.com:443</code>。<code>TCP_DENIED/403</code> があれば ACL を追加</td></tr>
+    <tr><td>インターネットには直接出られない</td><td><code>Test-NetConnection sws.update.microsoft.com -Port 443</code></td><td>False</td></tr>
+    <tr><td>同期の成功（メタデータ）</td><td><code>$s.StartSynchronization()</code> → 終わったら <code>$s.GetLastSynchronizationInfo()</code></td><td>Result : Succeeded</td></tr>
+    <tr><td>メタデータが入った</td><td><code>(Get-WsusUpdate -Approval AnyExceptDeclined -Status Any).Count</code></td><td>1 以上</td></tr>
+    <tr><td>ファイルは取っていない</td><td><code>(Get-ChildItem C:\WSUS\WsusContent -Recurse -File).Count</code></td><td>0（承認していないため）</td></tr>
+    <tr><td>IIS で公開している</td><td><code>Get-WebAppPoolState WsusPool</code>、<code>Test-NetConnection localhost -Port 8530</code></td><td>Started、True</td></tr>
+    <tr><td>クライアント向けの URL</td><td><code>Invoke-WebRequest http://localhost:8530/selfupdate/wuident.cab -UseBasicParsing</code>、<code>…/ClientWebService/client.asmx</code></td><td>200</td></tr>
+    <tr><td>Windows ファイアウォール</td><td><code>Get-NetFirewallRule -DisplayName "*Update Services*" | Select DisplayName,Enabled</code></td><td>8530 の受信が許可されている（ない場合は追加）</td></tr>
+    <tr><td>クライアントが登録された（Windows の検証の後）</td><td><code>Get-WsusComputer -All</code></td><td>ptc-ad、ptc-win が並び、最終報告の時刻が入る</td></tr>
+  </table></div>
+  <div class="callout"><strong>メタデータだけに留める</strong><br>
+    「更新ファイルをローカルに保存し、承認されたときだけダウンロードする」が既定。承認しなければファイルは取らない。KB の配布まで試すときは、小さい更新 1 件（例：悪意のあるソフトウェアの削除ツール）だけを承認する。</div>
+  <div class="callout ng"><strong>Squid の許可ドメイン</strong><br>
+    今の ACL には <code>windowsupdate.microsoft.com</code> がない。同期で <code>TCP_DENIED</code> が出たら、ログに出たドメインを確かめて追加する（親子関係のドメインを並べると squid 4 は起動しない）。</div>
+</section>
+
+<!-- =================================================================== Windows client -->
+<section class="panel" role="tabpanel" id="p-win" aria-labelledby="t-win" hidden>
+  <h2>Windows クライアント（ptc-ad、ptc-win） <span class="pill todo">これから</span></h2>
+  <p>WSUS の設定がポリシーで入り、WSUS に対してスキャンが成功し、必要な KB の一覧を受け取れることを確かめる。ダウンロード・インストールはしない。AD サーバ（ドメインコントローラー）自身も対象。</p>
+  <figure>
+    <svg viewBox="0 0 1000 250" role="img" aria-label="Windows クライアントの流れ">
+      <defs><marker id="mD5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--win-line)"/></marker></defs>
+      <g>
+        <rect class="wvm" x="10" y="30" width="180" height="110" rx="8"/>
+        <circle class="step" cx="30" cy="30" r="12"/><text class="stept" x="26" y="34">1</text>
+        <text class="b" x="26" y="62">GPO（ptc-ad）</text>
+        <text class="sub" x="26" y="82">イントラネットの</text>
+        <text class="sub" x="26" y="98">Microsoft 更新サービス</text>
+        <text class="sub" x="26" y="114">の場所＝WSUS</text>
+        <text class="sub" x="26" y="130">ドメインに適用</text>
+
+        <rect class="wvm" x="215" y="30" width="180" height="110" rx="8"/>
+        <circle class="step" cx="235" cy="30" r="12"/><text class="stept" x="231" y="34">2</text>
+        <text class="b" x="231" y="62">レジストリ</text>
+        <text class="sub" x="231" y="82">gpupdate /force</text>
+        <text class="sub" x="231" y="98">WUServer</text>
+        <text class="sub" x="231" y="114">UseWUServer=1</text>
+        <text class="sub" x="231" y="130">（ドメイン外なら直接設定）</text>
+
+        <rect class="wvm" x="420" y="30" width="180" height="110" rx="8"/>
+        <circle class="step" cx="440" cy="30" r="12"/><text class="stept" x="436" y="34">3</text>
+        <text class="b" x="436" y="62">疎通</text>
+        <text class="sub" x="436" y="82">Test-NetConnection</text>
+        <text class="sub" x="436" y="98">10.30.1.10 -Port 8530</text>
+        <text class="sub" x="436" y="114">wuident.cab を取る</text>
+
+        <rect class="wvm" x="625" y="30" width="180" height="110" rx="8"/>
+        <circle class="step" cx="645" cy="30" r="12"/><text class="stept" x="641" y="34">4</text>
+        <text class="b" x="641" y="62">スキャン</text>
+        <text class="sub" x="641" y="82">UsoClient StartScan</text>
+        <text class="sub" x="641" y="98">または COM の</text>
+        <text class="sub" x="641" y="114">UpdateSearcher</text>
+        <text class="sub" x="641" y="130">（メタデータだけ）</text>
+
+        <rect class="wvm" x="830" y="30" width="160" height="110" rx="8"/>
+        <circle class="step" cx="850" cy="30" r="12"/><text class="stept" x="846" y="34">5</text>
+        <text class="b" x="846" y="62">報告</text>
+        <text class="sub" x="846" y="82">WSUS で</text>
+        <text class="sub" x="846" y="98">Get-WsusComputer</text>
+        <text class="sub" x="846" y="114">「必要」な KB の数</text>
+
+        <path class="fd" d="M190 85 L213 85" marker-end="url(#mD5)"/>
+        <path class="fd" d="M395 85 L418 85" marker-end="url(#mD5)"/>
+        <path class="fd" d="M600 85 L623 85" marker-end="url(#mD5)"/>
+        <path class="fd" d="M805 85 L828 85" marker-end="url(#mD5)"/>
+      </g>
+      <rect class="box" x="10" y="170" width="980" height="64" rx="8" style="stroke:var(--ng)"/>
+      <text class="b" x="26" y="194" style="fill:var(--ng)">閉域の確認</text>
+      <text class="sub" x="26" y="214">Test-NetConnection fe2.update.microsoft.com -Port 443 → False。ポリシー「インターネット上の Windows Update に接続しない」で、WSUS 以外を見に行かないようにする。</text>
+    </svg>
+  </figure>
+
+  <h3>準備（設定）</h3>
+  <p>AD の GPO（コンピューターの構成 → 管理用テンプレート → Windows コンポーネント → Windows Update）で配る。ドメインに参加しないサーバは同じ値をレジストリに直接書く。</p>
+  <div class="table-wrap"><table>
+    <tr><th>ポリシー</th><th>レジストリ（HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate）</th><th>値</th></tr>
+    <tr><td>イントラネットの Microsoft 更新サービスの場所を指定する</td><td><code>WUServer</code>、<code>WUStatusServer</code>（文字列）</td><td><code>http://10.30.1.10:8530</code></td></tr>
+    <tr><td>（同上で有効になる）</td><td><code>AU\UseWUServer</code>（DWORD）</td><td>1</td></tr>
+    <tr><td>自動更新を構成する</td><td><code>AU\AUOptions</code>（DWORD）</td><td>2（ダウンロードと更新を通知）。検証中に勝手に入れない</td></tr>
+    <tr><td>インターネット上の Windows Update に接続しない</td><td><code>DoNotConnectToWindowsUpdateInternetLocations</code>（DWORD）</td><td>1</td></tr>
+  </table></div>
+<pre><code># ドメインに参加しない場合（PowerShell、管理者）
+$k = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate"
+New-Item -Path "$k\AU" -Force | Out-Null
+Set-ItemProperty $k WUServer "http://10.30.1.10:8530"
+Set-ItemProperty $k WUStatusServer "http://10.30.1.10:8530"
+Set-ItemProperty $k DoNotConnectToWindowsUpdateInternetLocations 1 -Type DWord
+Set-ItemProperty "$k\AU" UseWUServer 1 -Type DWord
+Set-ItemProperty "$k\AU" AUOptions 2 -Type DWord
+Restart-Service wuauserv</code></pre>
+
+  <h3>確認すること</h3>
+  <div class="table-wrap"><table>
+    <tr><th>観点</th><th>確認方法（PowerShell）</th><th>期待値</th></tr>
+    <tr><td>ポリシーが適用された</td><td><code>gpupdate /force</code> → <code>gpresult /r /scope computer</code></td><td>WSUS 用の GPO が「適用された GPO」に出る</td></tr>
+    <tr><td>レジストリの値</td><td><code>Get-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate, …\AU</code></td><td>WUServer、UseWUServer=1</td></tr>
+    <tr><td>WSUS に届く</td><td><code>Test-NetConnection 10.30.1.10 -Port 8530</code></td><td>True</td></tr>
+    <tr><td>WSUS からファイルを取れる</td><td><code>Invoke-WebRequest http://10.30.1.10:8530/selfupdate/wuident.cab -UseBasicParsing</code></td><td>200</td></tr>
+    <tr><td>Windows Update の向き先</td><td><code>(New-Object -ComObject Microsoft.Update.ServiceManager).Services | Select Name,IsDefaultAUService</code></td><td>"Windows Server Update Service" が既定</td></tr>
+    <tr><td>スキャン（メタデータの取得）</td><td><code>$r = (New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher().Search("IsInstalled=0")</code> → <code>$r.ResultCode</code></td><td>2（成功）。エラーなら HRESULT が出る</td></tr>
+    <tr><td>KB の一覧</td><td><code>$r.Updates | ForEach-Object { $_.KBArticleIDs[0] + " " + $_.Title }</code></td><td>承認した更新だけが出る。未承認なら 0 件でも正常 <span class="pill ask">要確認</span></td></tr>
+    <tr><td>ログ</td><td><code>Get-WindowsUpdateLog</code>（デスクトップに WindowsUpdate.log）</td><td>WSUS の URL に接続している。エラーがない</td></tr>
+    <tr><td>WSUS 側に報告された</td><td>WSUS で <code>Get-WsusComputer -All</code>、<code>Get-WsusUpdate -Classification All -Status Needed</code></td><td>クライアントが登録され、「必要」な更新が数えられる</td></tr>
+    <tr><td>閉域</td><td><code>Test-NetConnection fe2.update.microsoft.com -Port 443</code></td><td>False</td></tr>
+  </table></div>
+  <div class="callout"><strong>報告に時間がかかる</strong><br>
+    WSUS に名前が出るまで数分〜数十分かかることがある。スキャンの後に <code>UsoClient StartScan</code> を実行するか、しばらく待つ。</div>
+  <div class="callout ok"><strong>KB の配布まで確かめる場合（任意）</strong><br>
+    WSUS で小さい更新 1 件を承認 → WSUS がその分だけ Squid 経由でダウンロード → クライアントで再スキャンすると一覧に出る → <code>$r.Updates</code> の <code>Download()</code> でダウンロードできれば、WSUS からの配布も確認できる。</div>
+</section>
+
+<!-- =================================================================== Checklist -->
+<section class="panel" role="tabpanel" id="p-list" aria-labelledby="t-list" hidden>
+  <h2>チェックリスト</h2>
+  <p class="progress" id="progress"></p>
+  <p class="muted">チェックの状態はこのブラウザに保存される。第 1 段階の項目は実施済みとしてチェック済み。</p>
+  <div class="table-wrap"><table id="checklist">
+    <tr><th></th><th>対象</th><th>項目</th><th>状態</th></tr>
+    <tr><td><input type="checkbox" data-k="y1" data-d="1"></td><td>Yum</td><td>RHUI の repomd.xml を証明書つきで取れる（RHEL 8／10.2）</td><td><span class="pill done">実施済み</span></td></tr>
+    <tr><td><input type="checkbox" data-k="y2" data-d="1"></td><td>Yum</td><td>httpd で /repo の repomd.xml を配れる</td><td><span class="pill done">実施済み</span></td></tr>
+    <tr><td><input type="checkbox" data-k="y3" data-d="1"></td><td>Yum</td><td>Squid が許可ドメインだけ中継する</td><td><span class="pill done">実施済み</span></td></tr>
+    <tr><td><input type="checkbox" data-k="r1" data-d="1"></td><td>RHEL</td><td>repo がローカルの 2 つだけ、dnf makecache が通る</td><td><span class="pill done">実施済み</span></td></tr>
+    <tr><td><input type="checkbox" data-k="r2" data-d="1"></td><td>RHEL</td><td>インターネットに直接出られない</td><td><span class="pill done">実施済み</span></td></tr>
+    <tr><td><input type="checkbox" data-k="p1"></td><td>準備</td><td>Windows の VM・ファイアウォール・DNS を Terraform に追加、費用を見積もる</td><td><span class="pill todo">これから</span></td></tr>
+    <tr><td><input type="checkbox" data-k="p2"></td><td>準備</td><td>Windows のライセンス認証（KMS、PGA）の扱いを決める</td><td><span class="pill ask">要確認</span></td></tr>
+    <tr><td><input type="checkbox" data-k="p3"></td><td>準備</td><td>Squid の ACL に windowsupdate.microsoft.com を追加</td><td><span class="pill todo">これから</span></td></tr>
+    <tr><td><input type="checkbox" data-k="a1"></td><td>AD</td><td>ドメインを作り、ptc-wsus・ptc-win を参加させる</td><td><span class="pill todo">これから</span></td></tr>
+    <tr><td><input type="checkbox" data-k="w1"></td><td>WSUS</td><td>Squid 経由で Microsoft Update に届く（access.log に TCP_TUNNEL/200）</td><td><span class="pill todo">これから</span></td></tr>
+    <tr><td><input type="checkbox" data-k="w2"></td><td>WSUS</td><td>製品・分類を絞って同期が Succeeded（ファイルは 0 件）</td><td><span class="pill todo">これから</span></td></tr>
+    <tr><td><input type="checkbox" data-k="w3"></td><td>WSUS</td><td>8530 番で wuident.cab、client.asmx が 200</td><td><span class="pill todo">これから</span></td></tr>
+    <tr><td><input type="checkbox" data-k="c1"></td><td>Windows</td><td>GPO が適用され、WUServer が WSUS を指す（ptc-ad、ptc-win）</td><td><span class="pill todo">これから</span></td></tr>
+    <tr><td><input type="checkbox" data-k="c2"></td><td>Windows</td><td>WSUS の 8530 番に届き、wuident.cab を取れる</td><td><span class="pill todo">これから</span></td></tr>
+    <tr><td><input type="checkbox" data-k="c3"></td><td>Windows</td><td>スキャンが成功（ResultCode 2）</td><td><span class="pill todo">これから</span></td></tr>
+    <tr><td><input type="checkbox" data-k="c4"></td><td>Windows</td><td>WSUS に登録され、「必要」な KB が数えられる</td><td><span class="pill todo">これから</span></td></tr>
+    <tr><td><input type="checkbox" data-k="c5"></td><td>Windows</td><td>インターネット上の Windows Update に直接出られない</td><td><span class="pill todo">これから</span></td></tr>
+    <tr><td><input type="checkbox" data-k="o1"></td><td>任意</td><td>小さい更新 1 件を承認し、クライアントでダウンロードできる</td><td><span class="pill info">任意</span></td></tr>
+  </table></div>
+  <p><button class="go" id="resetBtn" type="button" style="font:inherit;font-size:.82rem;background:none;border:1px solid var(--line);border-radius:6px;padding:2px 10px;cursor:pointer;color:var(--muted)">チェックを初期状態に戻す</button></p>
+</section>
+</main>
+
+<footer>
+  <p>第 1 段階（Linux）は 2026-12-13 に Google Cloud 上で確認した結果。第 2 段階（Windows）はこれから行う検証の計画で、IP アドレスやコマンドは構築時に確かめる。詳しくは RESULTS.md、yum-patch-architecture.html。</p>
+</footer>
+
+<script>
+(function () {
+  document.body.classList.remove('nojs'); document.body.classList.add('js');
+
+  // ---- tabs ----
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function select(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+    history.replaceState(null, '', '#' + tab.id.slice(2));
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(t, false); });
+    t.addEventListener('keydown', function (e) {
+      var n = null;
+      if (e.key === 'ArrowRight') n = tabs[(i + 1) % tabs.length];
+      if (e.key === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
+      if (e.key === 'Home') n = tabs[0];
+      if (e.key === 'End') n = tabs[tabs.length - 1];
+      if (n) { e.preventDefault(); select(n, true); }
+    });
+  });
+  document.querySelectorAll('button.go[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { select(document.getElementById(b.dataset.tab), true); window.scrollTo(0, 0); });
+  });
+  var h = location.hash.slice(1), start = h && document.getElementById('t-' + h);
+  select(start || tabs[0], false);
+
+  // ---- checklist ----
+  var KEY = 'ptc-verify-checklist';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('#checklist input'));
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  function init(useSaved) {
+    boxes.forEach(function (b) { b.checked = useSaved && saved ? !!saved[b.dataset.k] : b.dataset.d === '1'; });
+    update();
+  }
+  function update() {
+    var s = {}, n = 0;
+    boxes.forEach(function (b) { s[b.dataset.k] = b.checked; if (b.checked) n++; });
+    document.getElementById('progress').textContent = '完了 ' + n + ' / ' + boxes.length;
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    saved = s;
+  }
+  boxes.forEach(function (b) { b.addEventListener('change', update); });
+  document.getElementById('resetBtn').addEventListener('click', function () { saved = null; init(false); });
+  init(true);
+
+  // ---- theme ----
+  var btn = document.getElementById('themeBtn'), modes = ['auto', 'light', 'dark'];
+  var labels = { auto: '表示: 自動', light: '表示: ライト', dark: '表示: ダーク' }, cur = 'auto';
+  try { cur = localStorage.getItem('ptc-theme') || 'auto'; } catch (e) {}
+  function apply(m) { if (m === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', m); btn.textContent = labels[m]; }
+  apply(cur);
+  btn.addEventListener('click', function () { cur = modes[(modes.indexOf(cur) + 1) % 3]; apply(cur); try { localStorage.setItem('ptc-theme', cur); } catch (e) {} });
+})();
+</script>
+</body>
+</html>

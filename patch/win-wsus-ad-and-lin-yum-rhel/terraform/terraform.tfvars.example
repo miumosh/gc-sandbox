@@ -1,0 +1,6 @@
+# cp terraform.tfvars.example terraform.tfvars して値を設定（terraform.tfvars は Git 管理外）
+project_id          = "your-project-id"
+ssh_public_key_path = "/tmp/claude-xxxx/scratchpad/ptc_ed25519.pub"
+
+# yum_boot_disk_gb   = 1000
+# yum_boot_disk_type = "pd-standard"

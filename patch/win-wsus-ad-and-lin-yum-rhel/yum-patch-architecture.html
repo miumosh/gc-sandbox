@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yum パッチ配信の構成と設定</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1b; --muted: #5f5f5a; --line: #d8d8d2;
+    --accent: #2f5fd0; --accent-soft: #e6edfb;
+    --ok: #1f7a4d; --ok-soft: #e3f3ea; --warn: #9a5b00; --warn-soft: #fbf0dc;
+    --ng: #b3261e; --ng-soft: #fbe5e3;
+    --net: #eef3ee; --net-line: #7fa58a; --inet: #f3eefb; --inet-line: #8b74c9;
+    --code-bg: #f0f0ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161716; --panel: #1f201f; --ink: #ececea; --muted: #a8a8a2; --line: #3a3b39;
+      --accent: #8fb0ff; --accent-soft: #24304a;
+      --ok: #6fd39f; --ok-soft: #1d3329; --warn: #f0b45a; --warn-soft: #3a2e1a;
+      --ng: #ff8a80; --ng-soft: #3d2220;
+      --net: #1d2a21; --net-line: #5f8f6d; --inet: #29233a; --inet-line: #a48fe0;
+      --code-bg: #2a2b29;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161716; --panel: #1f201f; --ink: #ececea; --muted: #a8a8a2; --line: #3a3b39;
+    --accent: #8fb0ff; --accent-soft: #24304a;
+    --ok: #6fd39f; --ok-soft: #1d3329; --warn: #f0b45a; --warn-soft: #3a2e1a;
+    --ng: #ff8a80; --ng-soft: #3d2220;
+    --net: #1d2a21; --net-line: #5f8f6d; --inet: #29233a; --inet-line: #a48fe0;
+    --code-bg: #2a2b29;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
+    line-height: 1.7; font-size: 15px;
+  }
+  header, main, footer { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 40px; padding-bottom: 8px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; letter-spacing: .01em; }
+  .lead { color: var(--muted); margin: 0 0 16px; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .9rem; margin: 12px 0 8px; }
+  nav.toc a { color: var(--accent); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; margin: 18px 0; }
+  h2 { font-size: 1.25rem; margin: 0 0 10px; }
+  h3 { font-size: 1.05rem; margin: 22px 0 8px; }
+  p { margin: 8px 0; }
+  .muted { color: var(--muted); }
+  code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.55; margin: 8px 0; }
+  pre code { background: none; padding: 0; }
+  .table-wrap { overflow-x: auto; margin: 8px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); font-weight: 600; white-space: nowrap; }
+  td.c { text-align: center; white-space: nowrap; }
+  .pill { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+  .on  { background: var(--ok-soft); color: var(--ok); }
+  .off { background: var(--ng-soft); color: var(--ng); }
+  .tmp { background: var(--warn-soft); color: var(--warn); }
+  .new { background: var(--accent-soft); color: var(--accent); }
+  .fact { background: var(--ok-soft); color: var(--ok); }
+  .guess { background: var(--warn-soft); color: var(--warn); }
+  .callout { border-left: 4px solid var(--warn); background: var(--warn-soft); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  .callout.ng { border-color: var(--ng); background: var(--ng-soft); }
+  .callout.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .card h4 { margin: 0 0 6px; font-size: .98rem; }
+  .card ul { margin: 4px 0 0; padding-left: 1.2em; font-size: .88rem; }
+  figure { margin: 10px 0; }
+  figcaption { font-size: .82rem; color: var(--muted); margin-top: 4px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: inherit; fill: var(--ink); }
+  svg .sub { fill: var(--muted); font-size: 11px; }
+  svg .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+  svg .vm { fill: var(--panel); stroke: var(--accent); stroke-width: 1.8; }
+  svg .net { fill: var(--net); stroke: var(--net-line); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  svg .inet { fill: var(--inet); stroke: var(--inet-line); stroke-width: 1.5; }
+  svg .flow { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+  svg .flow2 { stroke: var(--ok); stroke-width: 2.2; fill: none; }
+  svg .flow3 { stroke: var(--warn); stroke-width: 2; fill: none; stroke-dasharray: 5 4; }
+  svg .deny { stroke: var(--ng); stroke-width: 2; fill: none; stroke-dasharray: 3 4; }
+  svg .num { fill: var(--accent); }
+  svg .numtxt { fill: #fff; font-weight: 700; font-size: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .82rem; color: var(--muted); margin-top: 6px; }
+  .legend span::before { content: ""; display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+  .lg-a::before { border-color: var(--accent) !important; }
+  .lg-b::before { border-color: var(--ok) !important; }
+  .lg-c::before { border-color: var(--warn) !important; border-top-style: dashed !important; }
+  .lg-d::before { border-color: var(--ng) !important; border-top-style: dotted !important; }
+  footer { color: var(--muted); font-size: .82rem; padding-bottom: 40px; }
+  .theme-btn { float: right; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font-size: .8rem; cursor: pointer; }
+  @media (max-width: 760px) {
+    .grid3 { grid-template-columns: 1fr; }
+    section { padding: 16px 14px; }
+    h1 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <button class="theme-btn" id="themeBtn" type="button">表示: 自動</button>
+  <h1>Yum パッチ配信の構成と設定</h1>
+  <p class="lead">閉域の RHEL 8／RHEL 10.2 に、1 台の Yum サーバからパッチを配る構成。各サーバで何を設定し、なぜそうするのかを、Google Cloud 上の検証結果（2026-12-13）をもとに説明する。</p>
+  <nav class="toc">
+    <a href="#overview">1. 全体構成</a>
+    <a href="#flow">2. パッチの流れ</a>
+    <a href="#auth">3. 証明書と GPG 鍵</a>
+    <a href="#yum">4. Yum サーバの設定</a>
+    <a href="#client">5. クライアントの設定</a>
+    <a href="#repos">6. repo の有効／無効</a>
+    <a href="#risks">7. 注意点</a>
+    <a href="#check">8. 動作確認</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============================================================ 1 -->
+<section id="overview">
+  <h2>1. 全体構成</h2>
+  <p>インターネットに出られるのは Yum サーバだけ。クライアントは閉域のサブネットに置き、Yum サーバの httpd（80）と Squid（3128）にしか届かない。</p>
+  <figure>
+    <svg viewBox="0 0 960 560" role="img" aria-label="全体構成図">
+      <defs>
+        <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+        <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/></marker>
+        <marker id="arC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker>
+      </defs>
+
+      <!-- Internet -->
+      <rect class="inet" x="20" y="16" width="920" height="92" rx="10"/>
+      <text x="36" y="40" font-weight="700">インターネット</text>
+      <rect class="box" x="60" y="52" width="300" height="44" rx="6"/>
+      <text x="74" y="72" font-weight="600">Google Cloud RHUI</text>
+      <text class="sub" x="74" y="88">rhui.googlecloud.com（35.190.247.88）</text>
+      <rect class="box" x="400" y="52" width="230" height="44" rx="6"/>
+      <text x="414" y="72" font-weight="600">Microsoft Update</text>
+      <text class="sub" x="414" y="88">第 2 段階（WSUS）で使う</text>
+      <rect class="box" x="670" y="52" width="250" height="44" rx="6"/>
+      <text x="684" y="72" font-weight="600">packages.cloud.google.com</text>
+      <text class="sub" x="684" y="88">ゲスト環境、google-rhui-client</text>
+
+      <!-- VPC -->
+      <rect class="box" x="20" y="130" width="920" height="414" rx="10"/>
+      <text x="36" y="154" font-weight="700">VPC ptc-vpc（asia-northeast1）</text>
+
+      <!-- NAT -->
+      <rect class="box" x="300" y="166" width="180" height="40" rx="6"/>
+      <text x="314" y="185" font-weight="600">Cloud NAT</text>
+      <text class="sub" x="314" y="199">svc サブネットだけに適用</text>
+
+      <!-- svc subnet -->
+      <rect class="net" x="40" y="222" width="880" height="140" rx="8"/>
+      <text x="56" y="244" font-weight="600">ptc-svc-subnet 10.30.0.0/24</text>
+      <text class="sub" x="56" y="260">インターネットに出られる（NAT 経由）</text>
+      <rect class="vm" x="250" y="270" width="460" height="80" rx="8"/>
+      <text x="266" y="292" font-weight="700">ptc-yum（RHEL 8.10）10.30.0.10</text>
+      <text class="sub" x="266" y="310">dnf download → createrepo_c → /repo/RHEL8・/repo/RHEL10</text>
+      <text class="sub" x="266" y="326">httpd :80（DocumentRoot /repo）　squid :3128</text>
+      <text class="sub" x="266" y="342">RHEL 8 の証明書（標準）＋ RHEL 10 の証明書（コピー）</text>
+
+      <!-- client subnet -->
+      <rect class="net" x="40" y="388" width="880" height="140" rx="8"/>
+      <text x="56" y="410" font-weight="600">ptc-client-subnet 10.30.1.0/24（閉域）</text>
+      <text class="sub" x="56" y="426">NAT なし、限定公開の Google アクセスなし、VPC 外への通信は拒否</text>
+      <rect class="vm" x="120" y="440" width="300" height="74" rx="8"/>
+      <text x="136" y="462" font-weight="700">ptc-cli-rhel8（RHEL 8.10）</text>
+      <text class="sub" x="136" y="480">10.30.1.2</text>
+      <text class="sub" x="136" y="496">local-rhel8.repo → /RHEL8/{baseos,appstream}</text>
+      <rect class="vm" x="540" y="440" width="300" height="74" rx="8"/>
+      <text x="556" y="462" font-weight="700">ptc-cli-rhel102（RHEL 10.2 EUS）</text>
+      <text class="sub" x="556" y="480">10.30.1.3</text>
+      <text class="sub" x="556" y="496">local-rhel10.repo → /RHEL10/{baseos,appstream}</text>
+
+      <!-- flows -->
+      <path class="flow" d="M390 270 L390 206" marker-end="url(#arA)"/>
+      <path class="flow" d="M390 166 L230 96" marker-end="url(#arA)"/>
+      <circle class="num" cx="215" cy="128" r="11"/><text class="numtxt" x="211" y="132">1</text>
+      <text class="sub" x="232" y="132">HTTPS＋クライアント証明書</text>
+
+      <path class="flow3" d="M560 270 L560 230 L515 96" marker-end="url(#arC)"/>
+      <circle class="num" cx="586" cy="214" r="11" style="fill:var(--warn)"/><text class="numtxt" x="582" y="218">3</text>
+      <text class="sub" x="602" y="218">Squid → 許可ドメインだけ</text>
+
+      <path class="flow2" d="M300 440 L360 350" marker-end="url(#arB)"/>
+      <path class="flow2" d="M690 440 L600 350" marker-end="url(#arB)"/>
+      <circle class="num" cx="480" cy="398" r="11" style="fill:var(--ok)"/><text class="numtxt" x="476" y="402">2</text>
+      <text class="sub" x="496" y="402">HTTP :80（dnf）</text>
+    </svg>
+    <figcaption>① Yum サーバが RHUI からパッケージを取る　② クライアントが Yum サーバの httpd からパッケージを取る　③ Squid 経由で Microsoft Update へ（第 2 段階で WSUS が使う）</figcaption>
+  </figure>
+  <div class="legend"><span class="lg-a">RHUI からの取得</span><span class="lg-b">ローカル配信（HTTP）</span><span class="lg-c">Squid（WSUS 用）</span></div>
+
+  <h3>ネットワークの設定と根拠</h3>
+  <div class="table-wrap"><table>
+    <tr><th>設定</th><th>値</th><th>根拠</th></tr>
+    <tr><td>サブネットを 2 つに分ける</td><td>svc（10.30.0.0/24）と client（10.30.1.0/24）</td><td>Cloud NAT はサブネット単位でしか適用先を絞れない。Yum サーバだけをインターネットに出すため</td></tr>
+    <tr><td>Cloud NAT</td><td>svc サブネットだけ</td><td>RHUI はパブリック IP（35.190.247.88）。限定公開の Google アクセスの対象ドメインではない <span class="pill guess">推測</span></td></tr>
+    <tr><td>クライアントの外向き通信</td><td>VPC 内だけ許可、0.0.0.0/0 は拒否</td><td>「インターネットにも RHUI にも出られない」閉域の再現。検証で RHUI・Google にはタイムアウトになることを確認 <span class="pill fact">確認済み</span></td></tr>
+    <tr><td>クライアント → Yum サーバ</td><td>tcp:80（httpd）、tcp:3128（squid）だけ</td><td>必要な通信だけを許可する</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="flow">
+  <h2>2. パッチの流れ（手動ダウンロード）</h2>
+  <p>reposync で全部を同期するのではなく、クライアントに必要なパッケージだけを、その都度 RHUI から取る運用。</p>
+  <figure>
+    <svg viewBox="0 0 960 300" role="img" aria-label="パッチの流れ">
+      <defs>
+        <marker id="arF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+      </defs>
+      <g font-size="13">
+        <rect class="box" x="10" y="30" width="170" height="104" rx="8"/>
+        <text x="24" y="54" font-weight="700">① 一覧を取る</text>
+        <text class="sub" x="24" y="74">クライアントで</text>
+        <text class="sub" x="24" y="90">rpm -qa --qf</text>
+        <text class="sub" x="24" y="106">'%{NAME}.%{ARCH}\n'</text>
+        <text class="sub" x="24" y="122">（クライアント）</text>
+
+        <rect class="vm" x="200" y="30" width="190" height="104" rx="8"/>
+        <text x="214" y="54" font-weight="700">② ダウンロード</text>
+        <text class="sub" x="214" y="74">dnf download</text>
+        <text class="sub" x="214" y="90">baseos と appstream を両方有効</text>
+        <text class="sub" x="214" y="106">新規は --resolve --alldeps</text>
+        <text class="sub" x="214" y="122">（Yum サーバ）</text>
+
+        <rect class="vm" x="410" y="30" width="170" height="104" rx="8"/>
+        <text x="424" y="54" font-weight="700">③ 振り分け</text>
+        <text class="sub" x="424" y="74">repoquery の</text>
+        <text class="sub" x="424" y="90">%{location} で</text>
+        <text class="sub" x="424" y="106">baseos／appstream へ</text>
+        <text class="sub" x="424" y="122">（Yum サーバ）</text>
+
+        <rect class="vm" x="600" y="30" width="170" height="104" rx="8"/>
+        <text x="614" y="54" font-weight="700">④ repo を作る</text>
+        <text class="sub" x="614" y="74">createrepo_c --update</text>
+        <text class="sub" x="614" y="90">modifyrepo_c</text>
+        <text class="sub" x="614" y="106">--mdtype=modules（RHEL 8）</text>
+        <text class="sub" x="614" y="122">restorecon -R /repo</text>
+
+        <rect class="box" x="790" y="30" width="160" height="104" rx="8"/>
+        <text x="804" y="54" font-weight="700">⑤ 適用</text>
+        <text class="sub" x="804" y="74">dnf clean expire-cache</text>
+        <text class="sub" x="804" y="90">dnf check-update</text>
+        <text class="sub" x="804" y="106">dnf update</text>
+        <text class="sub" x="804" y="122">（クライアント）</text>
+
+        <path class="flow" d="M180 82 L198 82" marker-end="url(#arF)"/>
+        <path class="flow" d="M390 82 L408 82" marker-end="url(#arF)"/>
+        <path class="flow" d="M580 82 L598 82" marker-end="url(#arF)"/>
+        <path class="flow" d="M770 82 L788 82" marker-end="url(#arF)"/>
+      </g>
+      <g font-size="12">
+        <rect class="box" x="200" y="160" width="380" height="120" rx="8" style="stroke:var(--warn)"/>
+        <text x="214" y="182" font-weight="700" style="fill:var(--warn)">検証で見つかった落とし穴（②③）</text>
+        <text x="214" y="204">・repo ごとに --resolve すると、別 repo の依存を解決できない</text>
+        <text x="214" y="224">　→ baseos と appstream を両方有効にして取る</text>
+        <text x="214" y="246">・--resolve は Yum サーバに入っている依存を取らない</text>
+        <text x="214" y="266">　→ --alldeps を付ける（nginx の perl 依存が欠けた）</text>
+
+        <rect class="box" x="600" y="160" width="350" height="120" rx="8" style="stroke:var(--warn)"/>
+        <text x="614" y="182" font-weight="700" style="fill:var(--warn)">modules.yaml（④、RHEL 8 だけ）</text>
+        <text x="614" y="204">createrepo_c だけでは作られない。ないと、</text>
+        <text x="614" y="224">新しいクライアントが既定のストリーム（1.14）</text>
+        <text x="614" y="246">ではなく最新（1.24）を選ぼうとした</text>
+        <text x="614" y="266">→ RHUI の modules.yaml を取り込む</text>
+      </g>
+    </svg>
+    <figcaption>スクリプト：scripts/rhel8-download.sh、scripts/rhel10-download.sh。実績はクライアント 1 台分で約 1〜2 分、RHEL 8 が 1.1GB、RHEL 10.2 が 0.7GB。</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="auth">
+  <h2>3. 証明書と GPG 鍵：2 つの別々の確認</h2>
+  <p>「RHUI から取ってよいか」と「パッケージが本物か」は、別の仕組みで確かめている。GPG 鍵を置くだけでは RHUI から取れない。</p>
+  <figure>
+    <svg viewBox="0 0 960 250" role="img" aria-label="証明書と GPG 鍵の役割">
+      <defs>
+        <marker id="arG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+        <marker id="arH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/></marker>
+      </defs>
+      <rect class="inet" x="20" y="20" width="250" height="90" rx="8"/>
+      <text x="36" y="46" font-weight="700">RHUI</text>
+      <text class="sub" x="36" y="66">証明書に書かれたパスか？</text>
+      <text class="sub" x="36" y="84">証明書なし → 403</text>
+      <text class="sub" x="36" y="100">RHEL 8 の証明書で RHEL 10 → 403</text>
+
+      <rect class="vm" x="360" y="20" width="250" height="90" rx="8"/>
+      <text x="376" y="46" font-weight="700">Yum サーバ</text>
+      <text class="sub" x="376" y="66">/etc/pki/rhui/…（RHEL 8）</text>
+      <text class="sub" x="376" y="84">/etc/pki/rhui-rhel10/…（RHEL 10）</text>
+      <text class="sub" x="376" y="100">dnf download は署名を検証しない</text>
+
+      <rect class="vm" x="700" y="20" width="240" height="90" rx="8"/>
+      <text x="716" y="46" font-weight="700">クライアント</text>
+      <text class="sub" x="716" y="66">gpgcheck=1</text>
+      <text class="sub" x="716" y="84">OS に元からある鍵で検証</text>
+      <text class="sub" x="716" y="100">（release key 2：fd431d51）</text>
+
+      <path class="flow" d="M358 60 L272 60" marker-end="url(#arG)"/>
+      <text x="282" y="140" font-weight="700" style="fill:var(--accent)">① TLS クライアント証明書</text>
+      <text class="sub" x="282" y="160">＝ダウンロードしてよいか（アクセス制御）</text>
+      <path class="flow2" d="M612 60 L698 60" marker-end="url(#arH)"/>
+      <text x="612" y="140" font-weight="700" style="fill:var(--ok)">② GPG 公開鍵</text>
+      <text class="sub" x="612" y="160">＝Red Hat が作った本物か（改ざん検知）</text>
+
+      <text class="sub" x="20" y="200">証明書（content.crt）の拡張領域に、取ってよいパスが書いてある。</text>
+      <text class="sub" x="20" y="218">RHEL 8：/content/dist/rhel8/rhui/$releasever/…（27 パス）　RHEL 10.2：/content/eus/rhel10/rhui/$releasever/x86_64/…（12 パス）</text>
+      <text class="sub" x="20" y="236">秘密鍵（key.pem）は秘密。GPG 公開鍵は秘密ではない。</text>
+    </svg>
+  </figure>
+  <div class="table-wrap"><table>
+    <tr><th></th><th>① TLS クライアント証明書（＋秘密鍵、CA）</th><th>② GPG 公開鍵</th></tr>
+    <tr><td>ファイル</td><td><code>/etc/pki/rhui/product/content.crt</code>、<code>key.pem</code>、<code>ca.crt</code></td><td><code>/etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release</code></td></tr>
+    <tr><td>入れたもの</td><td>Google の RHUI クライアントパッケージ（<code>google-rhui-client-*</code>）。PAYG のライセンスに紐づく</td><td>OS（redhat-release パッケージ）</td></tr>
+    <tr><td>使う場所</td><td>Yum サーバだけ（RHUI から取る側）</td><td>Yum サーバとクライアントの両方</td></tr>
+    <tr><td>バージョンをまたげるか</td><td>またげない。RHEL 8 の証明書では RHEL 9／10、RHEL 8 の EUS／E4S も 403 <span class="pill fact">確認済み</span></td><td>RHEL 10.2 のパッケージも release key 2 で署名されており、RHEL 8 の rpm で検証できた <span class="pill fact">確認済み</span>。release key 4（V6）は RHEL 8 では取り込めない</td></tr>
+    <tr><td>更新</td><td>RHUI クライアントの更新で入れ替わる（10.4→10.5 で確認）</td><td>—</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="yum">
+  <h2>4. Yum サーバ（ptc-yum、RHEL 8.10）の設定</h2>
+
+  <h3>ファイル配置</h3>
+  <figure>
+    <svg viewBox="0 0 960 330" role="img" aria-label="Yum サーバのファイル配置">
+      <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12.5">
+        <rect class="box" x="10" y="10" width="455" height="310" rx="8"/>
+        <text x="24" y="34" font-weight="700" font-family="inherit">取得側（RHUI から取る）</text>
+        <text x="24" y="60">/etc/yum.repos.d/</text>
+        <text x="44" y="80">rh-cloud.repo</text><text class="sub" x="190" y="80">RHEL 8（標準）2 repo だけ有効</text>
+        <text x="44" y="100" style="fill:var(--accent)">rh10-rh-cloud.repo</text><text class="sub" x="190" y="100">RHEL 10.2（追加）enabled=0</text>
+        <text x="44" y="120">google-cloud.repo</text><text class="sub" x="190" y="120">sdk だけ無効</text>
+        <text x="24" y="150">/etc/pki/</text>
+        <text x="44" y="170">rhui/{ca.crt,key.pem,product/content.crt}</text>
+        <text class="sub" x="64" y="188">RHEL 8 の証明書（標準、600 root）</text>
+        <text x="44" y="210" style="fill:var(--accent)">rhui-rhel10/{ca.crt,key.pem,content.crt}</text>
+        <text class="sub" x="64" y="228">RHEL 10.2 からコピー（600 root）</text>
+        <text x="44" y="250">rpm-gpg/RPM-GPG-KEY-redhat-release</text>
+        <text x="44" y="270" style="fill:var(--accent)">rpm-gpg/RPM-GPG-KEY-redhat-release-rhel10</text>
+        <text class="sub" x="24" y="300" font-family="inherit">青字＝新しく作ったもの。証明書は RHEL 8 と同じファイル名なので別ディレクトリに置く</text>
+
+        <rect class="box" x="480" y="10" width="470" height="310" rx="8"/>
+        <text x="494" y="34" font-weight="700" font-family="inherit">配信側（httpd で公開する）</text>
+        <text x="494" y="60" style="fill:var(--accent)">/etc/httpd/conf.d/repo.conf</text>
+        <text class="sub" x="514" y="78">DocumentRoot "/repo"（httpd.conf は変えない）</text>
+        <text x="494" y="104" style="fill:var(--accent)">/repo/</text><text class="sub" x="560" y="104">httpd_sys_content_t（SELinux）</text>
+        <text x="514" y="124">RHEL8/</text>
+        <text x="534" y="144">baseos/{Packages,repodata}</text>
+        <text x="534" y="164">appstream/{Packages,repodata}</text>
+        <text class="sub" x="554" y="182">repodata に modules.yaml を追加</text>
+        <text x="514" y="204">RHEL10/</text>
+        <text x="534" y="224">baseos/{Packages,repodata}</text>
+        <text x="534" y="244">appstream/{Packages,repodata}</text>
+        <text x="514" y="264">RHEL9/</text><text class="sub" x="580" y="264">将来用（空）</text>
+        <text x="514" y="284">keys/</text><text class="sub" x="580" y="284">GPG 鍵のコピー</text>
+        <text class="sub" x="494" y="308" font-family="inherit">クライアントの baseurl は repodata がある階層（例：/RHEL8/baseos/）を指す</text>
+      </g>
+    </svg>
+  </figure>
+
+  <h3>設定と根拠</h3>
+  <div class="table-wrap"><table>
+    <tr><th>分類</th><th>設定</th><th>根拠</th><th>確度</th></tr>
+    <tr><td>OS</td><td>RHEL 8（イメージ <code>rhel-cloud/rhel-8</code>＝8.10）</td><td>RHEL 8.8 の公開イメージは SAP 版しかない。ライセンスと RHUI の repo（E4S）が通常版と違うため、通常版を使った</td><td><span class="pill fact">確認済み</span></td></tr>
+    <tr><td>RHUI repo</td><td><code>rh-cloud.repo</code> は x86_64 の baseos・appstream（rpms）だけ有効</td><td>標準では 27 repo（aarch64・debug・source 含む）が全部有効。<code>skip_if_unavailable=False</code> なので 1 つでも取れないと dnf 全体が失敗し、使わない repo のメタデータ取得で時間もかかる。絞った後の makecache は 1 分 36 秒</td><td><span class="pill fact">確認済み</span></td></tr>
+    <tr><td>RHEL 10 の取得</td><td><code>rh10-rh-cloud.repo</code> を作り、URL に <code>10.2</code> を直接書く。<code>enabled=0</code></td><td>RHEL 8 上では <code>$releasever</code> が <code>8</code> になる。有効にすると Yum サーバ自身の更新に el10 が混ざるおそれ</td><td><span class="pill fact">確認済み</span>／混入は <span class="pill guess">推測</span></td></tr>
+    <tr><td>RHEL 10 の証明書</td><td>RHEL 10.2 の <code>/etc/pki/rhui/*</code> を <code>/etc/pki/rhui-rhel10/</code> にコピー</td><td>RHEL 10 のコンテンツは RHEL 10 の証明書でしか取れない（RHEL 8 の証明書では 403）</td><td><span class="pill fact">確認済み</span></td></tr>
+    <tr><td>httpd</td><td><code>conf.d/repo.conf</code> で <code>DocumentRoot "/repo"</code>、<code>Require ip 10.30.0.0/16 127.0.0.1</code>、<code>welcome.conf</code> を無効化</td><td>conf.d に分けると、httpd の更新で <code>httpd.conf</code> が置き換わっても設定が残る。アクセス元は VPC 内に絞る。<code>httpd -S</code> で実際の値が <code>/repo</code> であることを確認</td><td><span class="pill fact">確認済み</span></td></tr>
+    <tr><td>SELinux</td><td><code>semanage fcontext -a -t httpd_sys_content_t '/repo(/.*)?'</code> ＋ <code>restorecon -R /repo</code></td><td>Enforcing では、<code>/</code> 直下の <code>/repo</code> は <code>default_t</code> になり httpd が読めない（403）。Disabled なら不要</td><td><span class="pill fact">確認済み</span></td></tr>
+    <tr><td>ディスク</td><td>システムディスク 1000GB（pd-standard）。T10 で 1010GB に拡張</td><td>RHEL 8 の baseos＋appstream の全版だけで 289GB。手動ダウンロードなら 500GB で十分（disk_size.md）。オンライン拡張できる（growpart＋xfs_growfs）</td><td><span class="pill fact">確認済み</span>／必要量は <span class="pill guess">推測</span></td></tr>
+    <tr><td>Squid</td><td>3128 番、送信元は client サブネット、Microsoft Update のドメインだけ許可</td><td>第 2 段階で WSUS の上位プロキシにする。<code>.microsoft.com</code> 全体は広すぎ、親子関係のドメインを並べると squid 4 が起動しない</td><td><span class="pill fact">確認済み</span></td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="client">
+  <h2>5. クライアント（RHEL 8.10／RHEL 10.2）の設定</h2>
+  <figure>
+    <svg viewBox="0 0 960 220" role="img" aria-label="クライアントの repo 設定">
+      <defs>
+        <marker id="arK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/></marker>
+      </defs>
+      <rect class="vm" x="20" y="20" width="420" height="180" rx="8"/>
+      <text x="36" y="44" font-weight="700">クライアントの /etc/yum.repos.d/</text>
+      <text x="36" y="72">rh-cloud.repo</text><text class="sub" x="190" y="72">RHUI：全 repo enabled=0（ファイルは残す）</text>
+      <line x1="36" y1="77" x2="140" y2="77" class="deny"/>
+      <text x="36" y="98">google-cloud.repo</text><text class="sub" x="190" y="98">Google：全 repo enabled=0</text>
+      <line x1="36" y1="103" x2="160" y2="103" class="deny"/>
+      <text x="36" y="124">redhat.repo</text><text class="sub" x="190" y="124">空のまま（触らない）</text>
+      <text x="36" y="154" style="fill:var(--accent)" font-weight="700">local-rhelN.repo（新規・専用ファイル）</text>
+      <text class="sub" x="56" y="174">[local-rhelN-baseos]　baseurl=http://10.30.0.10/RHELN/baseos/</text>
+      <text class="sub" x="56" y="190">[local-rhelN-appstream]　baseurl=http://10.30.0.10/RHELN/appstream/</text>
+
+      <path class="flow2" d="M440 165 L560 165" marker-end="url(#arK)"/>
+      <text class="sub" x="452" y="156">gpgcheck=1</text>
+
+      <rect class="vm" x="565" y="110" width="375" height="90" rx="8"/>
+      <text x="581" y="134" font-weight="700">Yum サーバ httpd（10.30.0.10:80）</text>
+      <text class="sub" x="581" y="154">/RHEL8/baseos/repodata/repomd.xml</text>
+      <text class="sub" x="581" y="170">/RHEL8/appstream/repodata/（modules.yaml あり）</text>
+      <text class="sub" x="581" y="186">/RHEL10/{baseos,appstream}/repodata/</text>
+
+      <rect class="inet" x="565" y="20" width="375" height="70" rx="8"/>
+      <text x="581" y="44" font-weight="700">RHUI／packages.cloud.google.com</text>
+      <text class="sub" x="581" y="64">閉域なので届かない（タイムアウト）</text>
+      <text class="sub" x="581" y="80">有効のままだと dnf 全体が失敗する</text>
+      <path class="deny" d="M440 85 L563 60"/>
+    </svg>
+  </figure>
+
+  <h3>設定と根拠</h3>
+  <div class="table-wrap"><table>
+    <tr><th>設定</th><th>RHEL 8</th><th>RHEL 10.2</th><th>根拠</th></tr>
+    <tr><td>標準の RHUI repo</td><td><code>rh-cloud.repo</code> の 27 repo を <code>enabled=0</code></td><td>12 repo（EUS）を <code>enabled=0</code></td><td>閉域では届かない。<code>skip_if_unavailable=False</code> のため、残すと dnf が全部失敗する。ファイルを消してもパッケージの更新でまた作られるので、消さずに無効にする</td></tr>
+    <tr><td>Google の repo</td><td colspan="2"><code>google-compute-engine</code>、<code>google-cloud-sdk</code> を <code>enabled=0</code></td><td>同上</td></tr>
+    <tr><td>ローカル repo</td><td><code>local-rhel8.repo</code></td><td><code>local-rhel10.repo</code></td><td>標準の repo ファイルに追記しない（更新で置き換わることがある）。baseos と appstream は repodata が別なので repo を分ける。<code>baseurl=/RHEL8</code> だけでは repodata がなく失敗した</td></tr>
+    <tr><td>署名の検証</td><td colspan="2"><code>gpgcheck=1</code>、<code>gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release</code></td><td>OS に元からある鍵で検証できる（release key 2 が rpmdb にある）。<code>gpgkey</code> を省いても動いたが、明示する方が確実</td></tr>
+    <tr><td>releasever</td><td>なし（8）</td><td><code>/etc/dnf/vars/releasever</code> = 10.2（そのまま）</td><td>EUS で 10.2 に固定するための値。ローカル repo の URL には使わないので影響しない</td></tr>
+    <tr><td>適用前の操作</td><td colspan="2"><code>dnf clean expire-cache</code> → <code>dnf check-update</code> → <code>dnf update</code></td><td>Yum サーバにパッケージを足しても、キャッシュが切れるまで見えないことがある <span class="pill guess">推測</span></td></tr>
+    <tr><td>任意</td><td colspan="2"><code>dnf.conf</code> に <code>excludepkgs=google-rhui-client*</code></td><td>RHUI クライアントの更新で <code>rh-cloud.repo</code> が元に戻るのを防ぐ <span class="pill guess">推測</span></td></tr>
+  </table></div>
+  <p class="muted">検証結果：ローカル repo だけで RHEL 8 は 20 件、RHEL 10.2 は 16 件の更新（カーネルを含む）を、署名の検証つきで適用できた。</p>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="repos">
+  <h2>6. repo の有効／無効のまとめ</h2>
+  <p><span class="pill on">有効</span> enabled=1　<span class="pill off">無効</span> enabled=0　<span class="pill tmp">一時有効</span> ファイルは無効のまま、必要なときだけ <code>--enablerepo</code>　<span class="pill new">新規</span> 新しく作る</p>
+  <div class="table-wrap"><table>
+    <tr><th>repo</th><th>Yum サーバ</th><th>クライアント RHEL 8</th><th>クライアント RHEL 10.2</th></tr>
+    <tr><td>RHUI x86_64 baseos／appstream（rpms）</td><td class="c"><span class="pill on">有効</span></td><td class="c"><span class="pill off">無効</span></td><td class="c"><span class="pill off">無効</span></td></tr>
+    <tr><td>RHUI codeready-builder／highavailability／supplementary（rpms）</td><td class="c"><span class="pill tmp">一時有効</span></td><td class="c"><span class="pill off">無効</span></td><td class="c"><span class="pill off">無効</span></td></tr>
+    <tr><td>RHUI debug／source</td><td class="c"><span class="pill tmp">一時有効</span></td><td class="c"><span class="pill off">無効</span></td><td class="c"><span class="pill off">無効</span></td></tr>
+    <tr><td>RHUI aarch64</td><td class="c"><span class="pill off">無効</span></td><td class="c"><span class="pill off">無効</span></td><td class="c">—</td></tr>
+    <tr><td>RHEL 10.2 EUS（<code>rh10-rh-cloud.repo</code>）</td><td class="c"><span class="pill new">新規</span> <span class="pill tmp">一時有効</span></td><td class="c">—</td><td class="c">—</td></tr>
+    <tr><td><code>google-compute-engine</code></td><td class="c"><span class="pill on">有効</span></td><td class="c"><span class="pill off">無効</span></td><td class="c"><span class="pill off">無効</span></td></tr>
+    <tr><td><code>google-cloud-sdk</code></td><td class="c"><span class="pill off">無効</span></td><td class="c"><span class="pill off">無効</span></td><td class="c"><span class="pill off">無効</span></td></tr>
+    <tr><td>ローカル baseos／appstream</td><td class="c">—</td><td class="c"><span class="pill new">新規</span> <span class="pill on">有効</span></td><td class="c"><span class="pill new">新規</span> <span class="pill on">有効</span></td></tr>
+  </table></div>
+  <p class="muted">repo ID ごとの詳しい一覧は yum-patch-settings.md の §4.1、§7.1、§7.2。</p>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="risks">
+  <h2>7. 注意点</h2>
+  <div class="callout ng"><strong>RHEL 10 の証明書を RHEL 8 の Yum サーバで使うこと（仮説 A）</strong><br>
+    技術的には動いた <span class="pill fact">確認済み</span>。ただし、PAYG の証明書は「ライセンス料を払っているインスタンスで使う」前提のもので、規約上許されない可能性が高い <span class="pill guess">推測</span>。秘密鍵を別のサーバにコピーすることにもなる。採用する前に Google Cloud／Red Hat に確認する。代わりの案は、RHEL 10.2（将来は 9 も）の取得専用 VM を必要なときだけ起動して取ること。</div>
+  <div class="callout"><strong>RHUI クライアントパッケージの更新</strong><br>
+    <code>rh-cloud.repo</code> は <code>%config</code> ファイル。パッケージ側の中身が変わった版に更新すると、<code>enabled=0</code> にした設定は <code>.rpmsave</code> に退避されて全部有効に戻る（10.4→10.5 では中身が同じで残った）。証明書と秘密鍵は更新で入れ替わったので、コピーした RHEL 10 の証明書もいずれ取り直しが必要になる。</div>
+  <div class="callout"><strong>modules.yaml（RHEL 8 の AppStream）</strong><br>
+    手動で作った repo には自動では入らない。ないと既定でないストリームが選ばれるおそれがある。パッケージを足したら、RHUI の最新の modules.yaml を入れ直す。</div>
+  <div class="callout"><strong>標準の repo を全部有効のまま同期しない</strong><br>
+    RHEL 8 の <code>rh-cloud.repo</code> は debug／source も有効。そのまま <code>reposync</code> すると RHEL 8 だけで約 2.3TB になる。</div>
+  <div class="callout ok"><strong>RHEL 8.8 の環境との違い</strong><br>
+    検証は RHEL 8.10 で行った。標準の repo 定義では、8.8 のクライアントでも <code>$releasever</code> は <code>8</code> で、中身は最新の 8.10 系になる <span class="pill guess">推測</span>。</div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="check">
+  <h2>8. 動作確認</h2>
+  <p>パッケージをダウンロードせずに確かめるテスト（<code>scripts/check-yum.sh</code>、<code>scripts/check-client.sh</code>）を 3 台で実行し、すべて PASS だった。</p>
+  <div class="grid3">
+    <div class="card"><h4>Yum サーバ：29／29 PASS</h4>
+      <ul><li>httpd（起動、構文、DocumentRoot、80 番）</li><li>repodata と httpd での取得</li><li>SELinux のラベル</li><li>RHUI：証明書なし 403、RHEL 8／10 の証明書で 200</li><li>証明書と秘密鍵の対応、期限</li><li>有効な repo、署名の検証、Squid、ディスク</li></ul></div>
+    <div class="card"><h4>RHEL 8：18／18 PASS</h4>
+      <ul><li>標準 repo が無効、ローカル 2 repo だけ有効</li><li>Yum サーバに届く、外には出られない</li><li>makecache、check-update、依存解決</li><li>GPG 鍵、モジュール情報</li><li>Squid の許可／拒否</li></ul></div>
+    <div class="card"><h4>RHEL 10.2：18／18 PASS</h4>
+      <ul><li>RHEL 8 と同じ項目</li><li>モジュールの代わりに releasever=10.2 を確認</li><li>rpm 4.19 は署名を 2 行表示する（テストで重複を除いた）</li></ul></div>
+  </div>
+  <p class="muted">詳しい内容：yum-patch-settings-check.md。検証の全体：RESULTS.md。</p>
+</section>
+
+</main>
+
+<footer>
+  <p>Google Cloud 上の検証環境（プロジェクト内の VPC ptc-vpc、asia-northeast1）で 2026-12-13 に確認した内容。<span class="pill fact">確認済み</span> は実機で確かめたこと、<span class="pill guess">推測</span> は仕様や状況からの推測。</p>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('themeBtn');
+    var modes = ['auto', 'light', 'dark'];
+    var labels = { auto: '表示: 自動', light: '表示: ライト', dark: '表示: ダーク' };
+    var cur = 'auto';
+    try { cur = localStorage.getItem('yum-arch-theme') || 'auto'; } catch (e) {}
+    function apply(m) {
+      if (m === 'auto') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', m);
+      btn.textContent = labels[m];
+    }
+    apply(cur);
+    btn.addEventListener('click', function () {
+      cur = modes[(modes.indexOf(cur) + 1) % modes.length];
+      apply(cur);
+      try { localStorage.setItem('yum-arch-theme', cur); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+# ptc-cli-rhel102（Red Hat Enterprise Linux release 10.2 (Coughlan)）の /etc/yum.repos.d/rh-cloud.repo
+# 取得日: 2026-12-14／パッケージ: google-rhui-client-rhel10-eus-10.5-1.x86_64
+# 検証で enabled=0 に変更済み（元は enabled=1。RESULTS.md の T8）
+
+$ cat /etc/yum.repos.d/rh-cloud.repo
+[rhui-codeready-builder-for-rhel-10-x86_64-eus-rhui-debug-rpms]
+name=Red Hat CodeReady Linux Builder for RHEL 10 x86_64 - Extended Update Support from RHUI (Debug RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/eus/rhel10/rhui/$releasever/x86_64/codeready-builder/debug
+enabled=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-codeready-builder-for-rhel-10-x86_64-eus-rhui-rpms]
+name=Red Hat CodeReady Linux Builder for RHEL 10 x86_64 - Extended Update Support from RHUI (RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/eus/rhel10/rhui/$releasever/x86_64/codeready-builder/os
+enabled=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-codeready-builder-for-rhel-10-x86_64-eus-rhui-source-rpms]
+name=Red Hat CodeReady Linux Builder for RHEL 10 x86_64 - Extended Update Support from RHUI (Source RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/eus/rhel10/rhui/$releasever/x86_64/codeready-builder/source/SRPMS
+enabled=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-appstream-eus-rhui-debug-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - AppStream - Extended Update Support from RHUI (Debug RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/eus/rhel10/rhui/$releasever/x86_64/appstream/debug
+enabled=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-appstream-eus-rhui-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - AppStream - Extended Update Support from RHUI (RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/eus/rhel10/rhui/$releasever/x86_64/appstream/os
+enabled=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-appstream-eus-rhui-source-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - AppStream - Extended Update Support from RHUI (Source RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/eus/rhel10/rhui/$releasever/x86_64/appstream/source/SRPMS
+enabled=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-baseos-eus-rhui-debug-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - BaseOS - Extended Update Support from RHUI (Debug RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/eus/rhel10/rhui/$releasever/x86_64/baseos/debug
+enabled=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-baseos-eus-rhui-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - BaseOS - Extended Update Support from RHUI (RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/eus/rhel10/rhui/$releasever/x86_64/baseos/os
+enabled=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-baseos-eus-rhui-source-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - BaseOS - Extended Update Support from RHUI (Source RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/eus/rhel10/rhui/$releasever/x86_64/baseos/source/SRPMS
+enabled=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-supplementary-eus-rhui-debug-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - Supplementary - Extended Update Support from RHUI (Debug RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/eus/rhel10/rhui/$releasever/x86_64/supplementary/debug
+enabled=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-supplementary-eus-rhui-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - Supplementary - Extended Update Support from RHUI (RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/eus/rhel10/rhui/$releasever/x86_64/supplementary/os
+enabled=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-supplementary-eus-rhui-source-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - Supplementary - Extended Update Support from RHUI (Source RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/eus/rhel10/rhui/$releasever/x86_64/supplementary/source/SRPMS
+enabled=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+

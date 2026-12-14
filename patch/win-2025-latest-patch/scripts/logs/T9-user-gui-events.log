@@ -1,0 +1,29 @@
+11:54:59Z 3 Windows update could not be installed because of error 2149842967 "" (Command line: ""C:\Windows\system32\wusa.exe" "C:\patches\LCU\windows11.0-kb5043
+11:59:15Z 1 Initiating changes for package KB5134634. Current state is Absent. Target state is Staged. Client id: UpdateAgentLCU.
+11:59:21Z 2 Package KB5134634 was successfully changed to the Staged state.
+12:04:56Z 1 Initiating changes for package KB5134634. Current state is Staged. Target state is Installed. Client id: UpdateAgentLCU.
+12:05:34Z 2 Package KB5134634 was successfully changed to the Installed state.
+12:06:00Z 1 Initiating changes for package KB5143580. Current state is Absent. Target state is Staged. Client id: UpdateAgentLCU.
+12:09:52Z 2 Package KB5143580 was successfully changed to the Staged state.
+12:10:03Z 1 Initiating changes for package KB5143580. Current state is Staged. Target state is Installed. Client id: UpdateAgentLCU.
+12:10:03Z 1 Initiating changes for package Microsoft-Windows-FodMetadataServicing-Server-Metadata. Current state is Staged. Target state is Installed. Client id: 
+12:17:13Z 4 A reboot is necessary before package KB5143580 can be changed to the Installed state.
+12:17:13Z 4 A reboot is necessary before package Microsoft-Windows-FodMetadataServicing-Server-Metadata can be changed to the Installed state.
+12:27:33Z 4 Windows update Security Update for Windows (KB5143580) requires a computer restart to complete the installation. (Command line: ""C:\Windows\system32\
+12:27:33Z 2 Windows update "Security Update for Windows (KB5143580)" was successfully installed. (Command line: ""C:\Windows\system32\wusa.exe" "C:\patches\LCU\wi
+12:31:24Z 1 Initiating changes for package KB5137282. Current state is Absent. Target state is Installed. Client id: WindowsUpdateAgent.
+12:32:09Z 4 A reboot is necessary before package KB5137282 can be changed to the Installed state.
+12:39:07Z 4 Windows update Update for Windows (KB5137282) requires a computer restart to complete the installation. (Command line: ""C:\Windows\system32\wusa.exe"
+12:39:07Z 2 Windows update "Update for Windows (KB5137282)" was successfully installed. (Command line: ""C:\Windows\system32\wusa.exe" "C:\patches\NET\windows11.0
+12:44:41Z 2 Package KB5143580 was successfully changed to the Installed state.
+12:44:41Z 2 Package Microsoft-Windows-FodMetadataServicing-Server-Metadata was successfully changed to the Installed state.
+12:44:42Z 2 Package KB5137282 was successfully changed to the Installed state.
+--- boots
+11:04:13Z 6005 The Event log service was started.
+12:39:07Z 1074 The process wusa.exe has initiated the restart of computer WPT-WIN on behalf of user WPT-WIN\wptadmin for the following 
+12:39:08Z 1074 The process C:\Windows\system32\winlogon.exe (WPT-WIN) has initiated the restart of computer WPT-WIN on behalf of user N
+12:41:46Z 6006 The Event log service was stopped.
+12:42:04Z 6005 The Event log service was started.
+12:44:10Z 1074 The process C:\Windows\servicing\TrustedInstaller.exe (WPT-WIN) has initiated the restart of computer WPT-WIN on behalf 
+12:44:16Z 6006 The Event log service was stopped.
+12:44:32Z 6005 The Event log service was started.

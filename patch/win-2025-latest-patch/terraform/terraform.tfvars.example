@@ -1,0 +1,8 @@
+# cp terraform.tfvars.example terraform.tfvars して値を設定（terraform.tfvars は Git 管理外）
+project_id          = "your-project-id"
+ssh_public_key_path = "/tmp/claude-xxxx/scratchpad/wpt_ed25519.pub"
+
+# 状態の切り替え（README §4）
+# vm_running                = true
+# create_pre_patch_snapshot = false
+# restore_from_snapshot     = false

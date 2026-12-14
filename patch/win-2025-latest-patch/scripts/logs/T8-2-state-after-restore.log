@@ -1,0 +1,72 @@
+=== OS
+Windows Server 2025 Datacenter / DisplayVersion=24H2 / Build=26100.33650 / InstallDate(UTC)=12/14/2026 9:09:52 AM
+EditionID=ServerDatacenter  LastBoot=12/14/2026 11:04:06 AM
+=== Get-HotFix
+
+HotFixID  Description     InstalledOn            InstalledBy        
+--------  -----------     -----------            -----------        
+KB5078739 Security Update 3/6/2026 12:00:00 AM                      
+KB5126645 Security Update 10/26/2026 12:00:00 AM NT AUTHORITY\SYSTEM
+KB5127690 Update          10/26/2026 12:00:00 AM NT AUTHORITY\SYSTEM
+KB5126646 Security Update 10/26/2026 12:00:00 AM NT AUTHORITY\SYSTEM
+
+
+
+=== DISM packages (RollupFix / ServicingStack / KB / DotNet)
+Package_for_DotNetRollup_481~31bf3856ad364e35~amd64~~10.0.9320.2                                                | Superseded | Update          | 3/6/2026 1:49 AM
+Package_for_DotNetRollup_481~31bf3856ad364e35~amd64~~10.0.9363.1                                                | Installed  | Update          | 10/26/2026 4:28 AM
+Package_for_RollupFix~31bf3856ad364e35~amd64~~26100.1742.1.10                                                   | Staged     | Security Update |
+Package_for_RollupFix~31bf3856ad364e35~amd64~~26100.32522.1.11                                                  | Superseded | Security Update | 3/6/2026 2:03 AM
+Package_for_RollupFix~31bf3856ad364e35~amd64~~26100.33650.1.28                                                  | Installed  | Security Update | 10/26/2026 4:28 AM
+Package_for_ServicingStack_32500~31bf3856ad364e35~amd64~~26100.32500.1.0                                        | Installed  | Security Update | 3/6/2026 1:56 AM
+Package_for_ServicingStack_33634~31bf3856ad364e35~amd64~~26100.33634.1.4                                        | Installed  | Security Update | 10/26/2026 4:11 AM
+=== .NET Framework
+v4 Release=533509 Version=4.8.09221
+mscorlib.dll(v4) FileVersion=4.8.9363.0 built by: NET481REL1LAST_25H2_B
+NetFx3 feature: DisabledWithPayloadRemoved
+=== Windows Update settings
+
+
+NoAutoUpdate : 1
+AUOptions    : 
+
+
+
+
+
+Name              Status StartType
+----              ------ ---------
+sshd             Running Automatic
+TrustedInstaller Running    Manual
+wuauserv         Running    Manual
+
+
+
+=== Defender / Edge
+
+
+AMProductVersion              : 4.18.26090.9
+AMEngineVersion               : 1.1.26110.6
+AntivirusSignatureVersion     : 1.465.88.0
+AntivirusSignatureLastUpdated : 12/14/2026 2:50:09 AM
+
+
+
+
+Edge=156.0.4314.42
+=== Disk
+
+DriveLetter SizeGB FreeGB
+----------- ------ ------
+          C   99.9   72.5
+
+
+
+=== Component store
+Windows Explorer Reported Size of Component Store : 19.36 GB
+Actual Size of Component Store : 17.87 GB
+Date of Last Cleanup : 2026-10-26 03:58:43
+Number of Reclaimable Packages : 2
+Component Store Cleanup Recommended : Yes
+=== Pending reboot
+RebootPending(CBS)=False RebootRequired(WU)=False

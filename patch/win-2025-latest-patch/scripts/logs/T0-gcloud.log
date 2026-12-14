@@ -1,0 +1,69 @@
+WARNING: 
+
+
+
+Name       Source                                                                 
+----       ------                                                                 
+gcloud.ps1 C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.ps1
+gsutil.cmd C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gsutil.cmd
+gcloud.cmd C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd
+
+
+True
+False
+
+DisplayName                                     DisplayVersion     
+-----------                                     --------------     
+GooGet - google-compute-engine-driver-balloon   16.1.8@9           
+GooGet - google-compute-engine-driver-gga       1.1.9@23           
+GooGet - google-compute-engine-driver-gvnic     2.0.21@64          
+GooGet - google-compute-engine-driver-netkvm    16.1.8@76          
+GooGet - google-compute-engine-driver-pvpanic   16.1.12@52         
+GooGet - google-compute-engine-driver-vioscsi   16.1.11@23         
+GooGet - google-compute-engine-metadata-scripts 20260903.00.0@1    
+GooGet - google-compute-engine-sysprep          20260206.01@1      
+GooGet - google-compute-engine-vss              1.1.13@8           
+GooGet - google-compute-engine-windows          20260921.00.0@1    
+GooGet - google-osconfig-agent                  20260928.00.0+win@1
+Google Cloud SDK                                                   
+
+
+Installed packages:
+  certgen.x86_64 20261005.00.0@1
+  googet.x86_64 20261003.00.0@1
+  google-compute-engine-diagnostics.x86_64 1.2.0@0
+  google-compute-engine-driver-balloon.x86_64 16.1.8@9
+  google-compute-engine-driver-gga.x86_64 1.1.9@23
+  google-compute-engine-driver-gvnic.x86_64 2.0.21@64
+  google-compute-engine-driver-netkvm.x86_64 16.1.8@76
+  google-compute-engine-driver-pvpanic.x86_64 16.1.12@52
+  google-compute-engine-driver-vioscsi.x86_64 16.1.11@23
+  google-compute-engine-metadata-scripts.x86_64 20260903.00.0@1
+  google-compute-engine-powershell.noarch 20220728.00@1
+  google-compute-engine-sysprep.noarch 20260206.01@1
+  google-compute-engine-vss.x86_64 1.1.13@8
+  google-compute-engine-windows.x86_64 20260921.00.0@1
+  google-osconfig-agent.x86_64 20260928.00.0+win@1
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\specialize-wpt.log
+**********************
+Windows PowerShell transcript end
+End time: 20261214090836
+**********************
+Google Cloud SDK 590.0.1
+bq 2.1.41
+core 2026.10.22
+gcloud-crc32c 1.0.0
+gsutil 5.38
+No credentialed accounts.
+To login, run:
+  $ gcloud auth login `ACCOUNT`
+[accessibility]
+screen_reader = False
+[core]
+disable_usage_reporting = True
+project = miumosh-sb-test01
+universe_domain = googleapis.com
+Your active configuration is: [default]

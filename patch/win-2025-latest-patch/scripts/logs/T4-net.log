@@ -1,0 +1,7 @@
+start  2026-12-14T10:09:08.5933638+00:00  C:\Patches\NET\windows11.0-kb5137282-x64-ndp481_bbcebf76a7279994641423104869a95bfff81be6.msu
+Deployment Image Servicing and Management tool
+Version: 10.0.26100.5074
+Image Version: 10.0.26100.34034
+Processing 1 of 1 - Adding package C:\Patches\NET\windows11.0-kb5137282-x64-ndp481_bbcebf76a7279994641423104869a95bfff81be6.msu
+The operation completed successfully.
+exit   3010  2026-12-14T10:09:47.3216226+00:00

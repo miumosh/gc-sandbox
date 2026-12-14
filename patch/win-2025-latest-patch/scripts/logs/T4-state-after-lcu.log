@@ -1,0 +1,6 @@
+=== OS
+Windows Server 2025 Datacenter / DisplayVersion=24H2 / Build=26100.34034 / InstallDate(UTC)=12/14/2026 9:09:52 AM
+EditionID=ServerDatacenter  LastBoot=12/14/2026 9:57:40 AM
+=== Get-HotFix
+
+=== DISM packages (RollupFix / ServicingStack / KB / DotNet)

@@ -1,0 +1,14 @@
+
+
+Target: default (Windows Update)
+ScanSec=24 / ResultCode=2 / Count=5
+[1] Update for Microsoft Defender Antivirus antimalware platform - KB4052623 (Version 4.18.26100.4) - Current Channel (Broad)
+     KB=KB4052623 | Category=Definition Updates / Microsoft Defender Antivirus | Severity= | BrowseOnly=False | Type=1 | MaxSize=38.6MB | Date=2026-10-28
+[2] Windows Malicious Software Removal Tool x64 - v5.148 (KB890830)
+     KB=KB890830 | Category=EU Browser Choice Update-For Europe Only / Update Rollups / Windows Server 2019 / Windows Server, version 1903 and later | Severity= | BrowseOnly=False | Type=1 | MaxSize=86.2MB | Date=2026-12-08
+[3] Update for Windows Security platform - KB5007651 (Version 10.0.29700.1004) - Current Channel (Broad)
+     KB=KB5007651 | Category=Definition Updates / Windows Security platform | Severity= | BrowseOnly=False | Type=1 | MaxSize=22.2MB | Date=2026-12-10
+[4] 2026-12 .NET Framework Security Update (KB5137282)
+     KB=KB5137282 | Category=Security Updates | Severity= | BrowseOnly=False | Type=1 | MaxSize=185.1MB | Date=2026-12-08
+[5] 2026-12 Security Update (KB5143580) (26100.34034)
+     KB=KB5143580 | Category=Security Updates | Severity= | BrowseOnly=False | Type=1 | MaxSize=22,355.6MB | Date=2026-12-10

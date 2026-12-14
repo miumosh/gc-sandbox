@@ -1,0 +1,17 @@
+TimeCreated            Id Message                                                                                      
+-----------            -- -------                                                                                      
+12/14/2026 10:57:29 AM  2 Package KB5143580 was successfully changed to the Installed state.                           
+12/14/2026 10:51:28 AM  2 Windows update "Security Update for Windows (KB5143580)" was successfully installed.         
+                          (Command line: ""C:\Windows\system32\wusa.exe"                                               
+                          "C:\Patches\LCU-only\windows11.0-kb5143580-x64_bb20f6fca5282bdfa7e60318a930a73da82e53e8.msu" 
+                          /quiet /norestart /log:C:\wpt\T6-wusa-wusa.evtx ")                                           
+12/14/2026 10:51:28 AM  4 Windows update Security Update for Windows (KB5143580) requires a computer restart to        
+                          complete the installation. (Command line: ""C:\Windows\system32\wusa.exe"                    
+                          "C:\Patches\LCU-only\windows11.0-kb5143580-x64_bb20f6fca5282bdfa7e60318a930a73da82e53e8.msu" 
+                          /quiet /norestart /log:C:\wpt\T6-wusa-wusa.evtx ")                                           
+12/14/2026 10:51:24 AM  4 A reboot is necessary before package KB5143580 can be changed to the Installed state.        
+12/14/2026 10:44:58 AM  1 Initiating changes for package KB5143580. Current state is Staged. Target state is           
+                          Installed. Client id: UpdateAgentLCU.                                                        
+12/14/2026 10:44:49 AM  2 Package KB5143580 was successfully changed to the Staged state.                              
+12/14/2026 10:40:44 AM  1 Initiating changes for package KB5143580. Current state is Absent. Target state is Staged.   
+                          Client id: UpdateAgentLCU.                                                                   

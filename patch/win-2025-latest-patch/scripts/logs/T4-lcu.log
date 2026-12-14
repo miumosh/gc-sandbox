@@ -1,0 +1,15 @@
+start  2026-12-14T09:35:51.9238657+00:00  C:\Patches\LCU\windows11.0-kb5143580-x64_bb20f6fca5282bdfa7e60318a930a73da82e53e8.msu
+Deployment Image Servicing and Management tool
+Version: 10.0.26100.5074
+Image Version: 10.0.26100.33650
+Processing 1 of 1 - 
+The operation completed successfully.
+HOTPATCHUTIL 498 CheckSystemCompatibilityForHotpatch --> Secure Kernel state captured 0
+HOTPATCHUTIL 510 CheckSystemCompatibilityForHotpatch --> Hotpatch buffer state captured 0
+HOTPATCHUTIL 523 CheckSystemCompatibilityForHotpatch --> VBS RegKey state captured 0
+HOTPATCHUTIL 535 CheckSystemCompatibilityForHotpatch --> Table size state captured 0
+HOTPATCHUTIL 498 CheckSystemCompatibilityForHotpatch --> Secure Kernel state captured 0
+HOTPATCHUTIL 510 CheckSystemCompatibilityForHotpatch --> Hotpatch buffer state captured 0
+HOTPATCHUTIL 523 CheckSystemCompatibilityForHotpatch --> VBS RegKey state captured 0
+HOTPATCHUTIL 535 CheckSystemCompatibilityForHotpatch --> Table size state captured 1
+exit   3010  2026-12-14T09:54:51.6504013+00:00

@@ -1,0 +1,21 @@
+2026-12-14 12:54Z | op=1 result=2 | client=MoUpdateOrchestrator | Windows Malicious Software Removal Tool x64 - v5.148 (KB890830)
+2026-12-14 12:52Z | op=1 result=2 | client=MoUpdateOrchestrator | Update for Windows Security platform - KB5007651 (Version 10.0.29700.1004) - Current Channel (Broad)
+2026-12-14 12:32Z | op=1 result=2 | client=wusa | Update for Windows (KB5137282)
+2026-12-14 12:17Z | op=1 result=2 | client=wusa | Security Update for Windows (KB5143580)
+2026-12-14 11:25Z | op=1 result=2 | client=Windows Defender | Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.465.89.0) - Current Channel (Broad)
+2026-12-14 11:14Z | op=1 result=2 | client=Windows Defender | Update for Microsoft Defender Antivirus antimalware platform - KB4052623 (Version 4.18.26100.4) - Current Channel (Broad)
+2026-12-14 09:10Z | op=1 result=2 | client=Windows Defender | Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.465.88.0) - Current Channel (Broad)
+--- MRT: D41D99D5-6BBC-4DD9-9878-43634E70ED3F
+--- Build: 34034
+HotFixID  Description     InstalledOn           
+--------  -----------     -----------           
+KB5137282 Update          12/14/2026 12:00:00 AM
+KB5143580 Security Update 12/14/2026 12:00:00 AM
+KB5134634 Security Update 12/14/2026 12:00:00 AM
+Defender platform=4.18.26100.4 SecIntel=1.465.89.0 (12/14/2026 4:23:37 AM)
+SecHealth (Windows Security platform): 1000.29700.1004.0
+FullName                                                                                         Length LastWriteTime         
+--------                                                                                         ------ -------------         
+C:\Patches\LCU\windows11.0-kb5043080-x64_953449672073f8fb99badb4cc6d5d7849b9c83e8.msu         533761740 12/14/2026 11:49:59 AM
+C:\Patches\LCU\windows11.0-kb5143580-x64_bb20f6fca5282bdfa7e60318a930a73da82e53e8.msu        2079552296 12/14/2026 11:50:17 AM
+C:\Patches\NET\windows11.0-kb5137282-x64-ndp481_bbcebf76a7279994641423104869a95bfff81be6.msu   97073543 12/14/2026 11:52:30 AM

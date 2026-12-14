@@ -1,0 +1,11 @@
+No credentialed accounts.
+To login, run:
+  $ gcloud auth login `ACCOUNT`
+ERROR: (gcloud.storage.cp) You do not currently have an active account selected.
+Please run:
+  $ gcloud auth login
+to obtain new credentials.
+If you have already logged in with a different account, run:
+  $ gcloud config set account ACCOUNT
+to select an already authenticated account to use.
+anonymous https GET: 403

@@ -14,3 +14,4 @@
 | 09:23:13 | 同じ検出結果を **組織パス**（`organizations/<組織>/sources/...`）で UNMUTED | プロジェクトのログに **出ない** |
 | 09:23:15 | **プロジェクトパス**（`projects/<PJ>/sources/...`）で MUTED | `SetMute`（data_access、DATA_WRITE）がプロジェクトに **出た** |
 | 09:23:22 | プロジェクトパスで UNMUTED（元の状態に戻した。mute は UNDEFINED → UNMUTED） | `SetMute` が出た（ログの到着は約 15 秒後） |
+| 10:33:07〜10:33:3x | （ユーザー指示）`terraform destroy`（21 リソース。DATA_WRITE の監査設定を含む） | 完了。SA・Cloud Run ジョブ・監査設定が消えたことを確認。`DeleteMuteConfig` が activity に出た（resourceName はルール名）。`run`・`iamcredentials`・`securitycenter` API は残した |

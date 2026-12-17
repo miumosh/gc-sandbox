@@ -1,7 +1,7 @@
 # 料金見積もり
 
 - 取得日: 2026-12-14
-- 出典: Cloud Billing Catalog API（Compute Engine `6F81-5844-456A`）、`currencyCode=JPY`、東京（asia-northeast1）のオンデマンド単価。Cloud NAT の単価は 2026-12-13 に同じ API で取った値（`../win-wsus-ad-and-lin-yum-rhel/COST.md`）
+- 出典: Cloud Billing Catalog API（Compute Engine `6F81-5844-456A`）、`currencyCode=JPY`、東京（asia-northeast1）のオンデマンド単価。Cloud NAT の単価は 2026-12-13 に同じ API で取った値（`../linux-patch-test/COST.md`）
 - 課金の単位: VM、Windows のライセンス、ディスクは秒単位（VM は最低 1 分）。**使った時間の分だけ課金される**
 - 停止中: vCPU、メモリ、Windows のライセンスはかからない。**ディスクとスナップショットは停止中もかかる**
 

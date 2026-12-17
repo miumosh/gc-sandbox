@@ -1,0 +1,53 @@
+# 経緯
+
+## 2026-12-13
+
+- 検証依頼（docs/RHELパッケージ統一管理_検証依頼.md）を受領。第 1 段階は Yum サーバ（8.8）とクライアント（8.8、10.2）。
+- 公開イメージを確認した。
+  - RHEL 8.8 は `rhel-8-8-sap-ha`（rhel-sap-cloud、ライセンス `rhel-8-sap`）だけ。通常の `rhel-8` は 8.10。
+  - RHEL 10.2 は `rhel-10-2-eus`（rhel-cloud、ライセンス `rhel-10-server` と `rhel-10-server-eus`）。非 EUS の `rhel-10` は最新マイナー。
+  - → 顧客の RHEL10 repo 定義が EUS 名なのは、10.2 の EUS イメージを使っているためと推測（T0 で確認）。
+- ローカルに Ansible がないため、内部設定はシェルスクリプトで行う方針にした。
+- Terraform を作成し、`terraform plan` で 14 リソースの作成を確認（未 apply）。
+- Cloud Billing Catalog API で料金を確認し、COST.md を作成（約 61 円/時）。
+- ユーザー判断で前提を変更した。
+  - RHEL 8 は 8.8（SAP 版）をやめ、通常の `rhel-cloud/rhel-8`（最新マイナー＝8.10 の想定）にする。
+  - Yum サーバでは reposync による全体同期をせず、RHUI から都度手動でダウンロードする運用を想定する。
+  - 10.2 が EUS であることはユーザー認知済み。
+  - ディスクはデータディスクを分けず、システムディスクを 1000GB にする。停止中のディスク代を抑えるため pd-standard にした。
+- `terraform plan` で 13 リソースの作成を確認（未 apply）。料金は稼働中 約 55 円/時、全台停止中 約 13 円/時（COST.md）。
+- 20:00 `terraform apply` 完了（13 リソース）。T0（初期状態）を記録。RHEL 8 は 8.10 だった。
+- T1〜T3：RHUI の認証は TLS クライアント証明書で、証明書は製品ごとに許可パスが決まっている。RHEL 8 の証明書では RHEL 9／10 は 403。→ 仮説 A は成り立たない。
+- Yum サーバの初期設定：IAP の切断と Squid の ACL エラーで 2 回やり直して完了。
+- T5：RHEL 8 の手動ダウンロード＋createrepo_c。`--resolve` の repo 単位の失敗と、Yum サーバにある依存が落ちる問題を見つけ、スクリプトを直した。
+- T7：クライアント RHEL 8 をローカル repo だけで更新できた。modules.yaml がないと、新しいクライアントが既定でないストリームを選ぶことを確認した。
+- ユーザーから「nginx はなぜ入れているのか」と質問があった。→ AppStream のモジュールの試験用パッケージで、公開は httpd。RESULTS に明記した。
+- T9：Squid の許可／拒否を確認した。
+- ユーザーの承認を得て T4 を実施。RHEL 10.2 の証明書・秘密鍵・GPG 鍵を `/etc/pki/rhui-rhel10/` などにリネームして置き、`rh10-rh-cloud.repo`（10.2 直書き、enabled=0）で RHEL 10 のパッケージを取れた（技術的には可能）。秘密鍵は scratchpad 経由で運び、手元の tar は削除した。
+- ユーザーから「GPG 鍵と証明書の違い」「RHEL 10 の config の置き方」の質問があり、回答した（RESULTS の T4 と knowledge に反映予定）。
+- T6：RHEL 10.2 のパッケージは release key 2（RSA）で署名されており RHEL 8 の rpm でも検証できた。release key 4（V6）は RHEL 8 の rpm では取り込めない。
+- T8：クライアント 10.2 もローカル repo だけで更新できた。RHUI クライアントの 10.4→10.5 更新では repo ファイルは同じ中身で上書きされなかったが、証明書と秘密鍵は入れ替わった。
+- T10：ディスクを 1000→1010GB にオンラインで拡張できた。Terraform の変数も 1010 に合わせた。
+- ユーザーの依頼で yum-patch-settings.md（バージョン・配置・設定値）と disk_size.md（容量）を作成。容量の根拠として、codeready／debug／source と RHEL 10 の残りの repo のサイズを repoinfo で追加測定した。
+- ユーザーの依頼で yum-patch-settings.md に repo ごとの有効／無効の表（Yum サーバ §4.1、クライアント §7.1〜7.3）を追加。Yum サーバに推奨値（x86_64 の baseos／appstream の rpms と google-compute-engine だけ有効）を適用し、`dnf repolist`・一時有効・ダウンロードスクリプトへの影響がないことを確認した。
+- ユーザーの依頼で yum-patch-settings-modification.md（3 台のパッチ関連ファイルのデフォルト値と変更すべき値）を作成。
+- ユーザーの依頼で connection.md（接続方法）を作成。SSH のポート転送を試したところ、転送先を localhost にすると ::1 になって httpd が 403 を返したので、10.30.0.10／127.0.0.1 を使うよう記載した。
+- ユーザー提示の設定（DocumentRoot、/repo/RHEL8・RHEL10、google-cloud.repo への [local-repo] 追記）と実際の設定を比較。baseurl=/RHEL8 は repodata がなく失敗、/RHEL8/baseos なら gpgkey なしでも成功することを確認。
+- ユーザーから「SELinux の設定がないと動かないか」の質問。Enforcing で /repo が default_t だと httpd は 403（AVC denied read）になることを確認。試験中に ausearch が標準入力待ちで止まり、約 6 分 /repo が default_t のままだった（元に戻したことを確認済み）。
+- ユーザーの依頼で動作確認テスト（ダウンロードなし）を作って実施。scripts/check-yum.sh（29 件）、check-client.sh（18 件×2 台）がすべて PASS。RHEL 10 の C16 は rpm 4.19 が署名を 2 行表示するための誤判定で、テストを直した。結果は yum-patch-settings-check.md。
+- ユーザーの依頼で check-yum.sh／check-client.sh に、テストごとの「何を・どうやって・なぜ」とコマンドの説明をコメントで追記。判定ロジックは変えず、長い行を変数に分けた。再実行して全件 PASS（Yum 29、クライアント 18×2）を確認し、テスト用ファイルを削除した。
+- ユーザーの依頼で yum-patch-architecture.html を作成。各サーバで何を設定するか、その根拠を構成図（SVG）と表で説明する。内容は RESULTS.md などの検証結果と各まとめ資料に合わせた。外部ファイルは読み込まない。
+- ユーザーの依頼で patch-verification-summary.html を作成。Yum サーバ／RHEL クライアント／WSUS／Windows クライアントの検証に必要なこと（疎通とメタデータ取得まで）をタブ別に構成図つきでまとめた。第 2 段階の準備事項（Windows VM、FW、KMS、Squid ACL 追加）も記載。
+
+## 2026-12-14
+
+- Yum サーバで RHUI の curl が `fopen: No such file or directory` で失敗した。証明書を相対パス（`ca.crt` など）で指定したため、ホームディレクトリにファイルがなかったのが原因。正しいパスは `/etc/pki/rhui/{ca.crt,product/content.crt,key.pem}` で、秘密鍵が root 専用なので `sudo` が必要。
+- ユーザーの依頼で patch-settings-checks.md を作成。patch-verification-summary.html から、Yum サーバ・Yum クライアント・WSUS・Windows クライアントの確認項目を抜き出した。WSUS の同期（WS05）はコメントアウトしてメモとして残し、Windows の `gpupdate /force` は実行せず `gpresult` で確認するだけにした。
+- ユーザーの依頼で patching.md（各 VM に最新パッチを当てる手順）を作成。Windows の手順は第 2 段階の計画で、構築時に確かめる。
+- Excel 版（patch-settings-checks.xlsx、patching.xlsx）は scripts/gen-xlsx.py で md の表から作る（md を正とする）。
+
+## 2026-12-15
+
+- ユーザーの依頼で、Windows（WSUS／AD）の検証を別ディレクトリ `../windows-patch-test` に分けた。ディレクトリ名を `win-wsus-ad-and-lin-yum-rhel` から `linux-patch-test` に変更し、README・patch-settings-checks.md・patching.md（と Excel）・patch-verification-summary.html から WSUS と Windows クライアントの記述を削除した。上の 2026-12-14 の記録にある Windows の項目は、Windows 側に引き継いだ。
+- Squid は Yum サーバ上で検証済みの部品なので残した（「第 2 段階の WSUS 用」の表現は「WSUS 用プロキシの候補」に直した）。Windows 側の環境は独立していて、Squid は使わない。
+- 稼働中の環境（ptc-*）はそのまま。Terraform の state はローカルなので、ディレクトリ名の変更の影響はない（`terraform plan` で差分なしを確認した）。

@@ -1,0 +1,136 @@
+﻿===== 1. OS =====
+Windows Server 2025 Datacenter build 26100.34034 (24H2)
+===== 2. Notepad type =====
+
+Name                                     State
+----                                     -----
+Microsoft.Windows.Notepad~~~~0.0.1.0 Installed
+
+
+C:\Windows\system32\notepad.exe
+===== 3. ja-JP packages =====
+
+PackageName                                                                                                 PackageStat
+                                                                                                                      e
+-----------                                                                                                 -----------
+Microsoft-Windows-Licenses-ServerTurbine-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1                       Staged
+Microsoft-Windows-Networking-RemoteAccess-PowerShell-Base-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1      Staged
+Microsoft-Windows-Server-LanguagePack-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1                       Installed
+Microsoft-Windows-SenseClient-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1                           Installed
+Microsoft-Windows-PowerShell-ISE-FOD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1                        Installed
+Microsoft-Windows-PowerShell-ISE-FOD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1                        Installed
+Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1                              Installed
+Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1                              Installed
+Microsoft-Windows-StepsRecorder-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1                             Installed
+Microsoft-Windows-SnippingTool-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1                          Installed
+Microsoft-Windows-StepsRecorder-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1                             Installed
+Microsoft-Windows-MediaPlayer-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1                               Installed
+Microsoft-Windows-MediaPlayer-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1                               Installed
+Microsoft-Windows-InternetExplorer-Optional-Package~31bf3856ad364e35~amd64~ja-JP~11.0.26100.1                 Installed
+Microsoft-Windows-Licenses-ServerDatacenter-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1                 Installed
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1                               Installed
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1                               Installed
+Microsoft-Windows-MSPaint-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1                               Installed
+Microsoft-Windows-MSPaint-FoD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1                               Installed
+Microsoft-Windows-LanguageFeatures-Basic-ja-jp-Package~31bf3856ad364e35~amd64~~10.0.26100.1                   Installed
+
+
+===== 4. dism /get-intl =====
+
+Deployment Image Servicing and Management tool
+Version: 10.0.26100.5074
+
+Image Version: 10.0.26100.34034
+
+Reporting online international settings.
+
+Default system UI language : en-US
+System locale : ja-JP
+Default time zone : Tokyo Standard Time
+Active keyboard(s) , 0411:{03B5835F-F03C-411B-9CE2-AA23E1171E36}{A76C93D9-5523-4E90-AAFA-4DB112F9AC76}
+Keyboard layered driver : インストールされていません。
+
+Installed language(s): en-US
+  Type : Fully localized language.
+Installed language(s): ja-JP
+  Type : Partially localized language, MUI type.
+  Fallback Languages en-US
+
+The operation completed successfully.
+===== 5. Language FoD capabilities =====
+
+Name                                        State
+----                                        -----
+Language.Basic~~~ja-JP~0.0.1.0          Installed
+Language.Fonts.Jpan~~~und-JPAN~0.0.1.0  Installed
+Language.Handwriting~~~ja-JP~0.0.1.0   NotPresent
+Language.OCR~~~ja-JP~0.0.1.0           NotPresent
+Language.Speech~~~ja-JP~0.0.1.0        NotPresent
+Language.TextToSpeech~~~ja-JP~0.0.1.0  NotPresent
+
+
+===== 6. Notepad packages =====
+
+PackageName                                                                         PackageState
+-----------                                                                         ------------
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.1742        Staged
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.32370   Superseded
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.34029    Installed
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1        Installed
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~~10.0.26100.1742             Staged
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~~10.0.26100.32522        Superseded
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~~10.0.26100.34029         Installed
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~en-US~10.0.26100.1        Installed
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1        Installed
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~~10.0.26100.1742             Staged
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~~10.0.26100.32522        Superseded
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~~10.0.26100.34029         Installed
+
+
+===== 6b. Notepad MUI files =====
+C:\Windows\System32\en-US\notepad.exe.mui : present  ver=10.0.26100.32860 (WinBuild.160101.0800)
+C:\Windows\System32\ja-JP\notepad.exe.mui : present  ver=10.0.26100.1 (WinBuild.160101.0800)
+C:\Windows\SysWOW64\en-US\notepad.exe.mui : MISSING
+C:\Windows\SysWOW64\ja-JP\notepad.exe.mui : MISSING
+===== 6c. FoD packages with en-US satellite but no ja-JP satellite (Installed) =====
+MISSING ja-JP : Microsoft-Windows-Licenses-ServerTurbine-Package~31bf3856ad364e35~amd64
+===== 7. LXP =====
+===== 8. User language settings (wliadmin) =====
+UI Override : ja
+
+LanguageTag
+-----------
+           
+
+
+SystemLocale: ja-JP
+Culture     : ja-JP
+HomeLocation: 122
+===== 9. LCU =====
+
+PackageName                                                    PackageState InstallTime       
+-----------                                                    ------------ -----------       
+Package_for_RollupFix~31bf3856ad364e35~amd64~~26100.1742.1.10        Staged 0001/01/01 0:00:00
+Package_for_RollupFix~31bf3856ad364e35~amd64~~26100.32522.1.11   Superseded 2026/03/06 2:03:00
+Package_for_RollupFix~31bf3856ad364e35~amd64~~26100.34034.1.1     Installed 2026/12/16 4:34:00
+
+
+
+HotFixID  InstalledOn       
+--------  -----------       
+KB5134634 2026/12/16 0:00:00
+KB5143580 2026/12/16 0:00:00
+KB5137282 2026/12/16 0:00:00
+KB5078739 2026/03/06 0:00:00
+
+
+===== 10. Summary =====
+
+Language Language Packs Language Features                                  
+-------- -------------- -----------------                                  
+en-US    LpCab          BasicTyping, Handwriting, Speech, TextToSpeech, OCR
+ja-JP    LpCab          BasicTyping                                        
+und-Jpan None           Fonts                                              
+
+
+en-US, ja-JP

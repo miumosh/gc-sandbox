@@ -51,3 +51,10 @@
 - ユーザーの依頼で、Windows（WSUS／AD）の検証を別ディレクトリ `../windows-patch-test` に分けた。ディレクトリ名を `win-wsus-ad-and-lin-yum-rhel` から `linux-patch-test` に変更し、README・patch-settings-checks.md・patching.md（と Excel）・patch-verification-summary.html から WSUS と Windows クライアントの記述を削除した。上の 2026-12-14 の記録にある Windows の項目は、Windows 側に引き継いだ。
 - Squid は Yum サーバ上で検証済みの部品なので残した（「第 2 段階の WSUS 用」の表現は「WSUS 用プロキシの候補」に直した）。Windows 側の環境は独立していて、Squid は使わない。
 - 稼働中の環境（ptc-*）はそのまま。Terraform の state はローカルなので、ディレクトリ名の変更の影響はない（`terraform plan` で差分なしを確認した）。
+
+## 2026-12-18
+
+- モジュールのパッケージがクライアントでインストールできないという報告について、机上で原因を整理した。最有力は、Yum サーバでの `repoquery`／`dnf download` にサーバ自身のモジュールの絞り込みがかかり、クライアントが使うストリームのパッケージがダウンロードされないこと（modules.yaml は取り込み済み）。実機での確認はこれから。
+- 停止中の 3 台を起動しようとしたところ、asia-northeast1-a で e2-medium／e2-standard-2 とも在庫切れで起動できなかった。ユーザーの了承（料金が少し上がってもよい）を得て、`gcloud compute instances set-machine-type` で 3 台とも **n2d-standard-2** に変更して起動した。ディスク・IP は変わらない。
+- Terraform の `yum_machine_type`／`client_machine_type` の既定値も n2d-standard-2 に合わせた。`terraform plan` は ADC の認証切れ（invalid_grant）で未実行。
+- ユーザーの依頼で default-repo-settings.md を作成。RHEL 8／10.2 の `/etc/yum.repos.d/` の既定の内容を、構築直後の T0 ログから切り出した。`rh-cloud.repo` は SHA-256 が RPM データベースの値と一致したので確定。今の実機との差分は `enabled=` の行だけ。RHEL 8 の RHUI の repo は aarch64・debug・source も含めて 27 個すべて enabled=1、RHEL 10.2 EUS は 12 個すべて enabled=1。

@@ -54,12 +54,12 @@ variable "image_rhel102" {
 variable "yum_machine_type" {
   description = "dnf の依存解決と createrepo_c 用に 8GB メモリ"
   type        = string
-  default     = "e2-standard-2"
+  default     = "n2d-standard-2"
 }
 
 variable "client_machine_type" {
   type    = string
-  default = "e2-medium"
+  default = "n2d-standard-2"
 }
 
 variable "yum_boot_disk_gb" {

@@ -1,0 +1,114 @@
+##### T8a: remove Notepad ja-JP satellites by name (T7 state, installed together with LP)
+
+
+##### T8g: add WMIC ja-JP satellite while WMIC FoD is NOT installed
+== WMIC packages before
+Microsoft-OneCore-CoreSystem-WmiClnt-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.1 112
+Microsoft-OneCore-CoreSystem-WmiClnt-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-OneCore-CoreSystem-WmiClnt-Package~31bf3856ad364e35~amd64~~10.0.26100.1150 112
+Microsoft-OneCore-CoreSystem-WmiClnt-WOW64-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.1 112
+Microsoft-OneCore-CoreSystem-WmiClnt-WOW64-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-OneCore-CoreSystem-WmiClnt-WOW64-Package~31bf3856ad364e35~amd64~~10.0.26100.1 112
+== add WMIC ja-JP satellite (parent FoD not installed)
+exit 0 (hex 0)
+== WMIC packages after
+Microsoft-OneCore-CoreSystem-WmiClnt-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.1 112
+Microsoft-OneCore-CoreSystem-WmiClnt-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-OneCore-CoreSystem-WmiClnt-Package~31bf3856ad364e35~amd64~~10.0.26100.1150 112
+Microsoft-OneCore-CoreSystem-WmiClnt-WOW64-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.1 112
+Microsoft-OneCore-CoreSystem-WmiClnt-WOW64-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-OneCore-CoreSystem-WmiClnt-WOW64-Package~31bf3856ad364e35~amd64~~10.0.26100.1 112
+Microsoft-Windows-WMIC-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-WMIC-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+WMIC capability: NotPresent
+RebootPending: False
+DONE
+
+##### T8h: remove the WMIC ja-JP satellite added alone
+InstallLocation WMIC ja-JP: \\?\C:\work\cabs-np\Microsoft-Windows-WMIC-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
+InstallLocation Notepad ja-JP: \\?\D:\LanguagesAndOptionalFeatures\Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
+== remove WMIC ja-JP (added alone with /Add-Package)
+exit -2146498555 (hex 800f0805)
+Microsoft-OneCore-CoreSystem-WmiClnt-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.1 112
+Microsoft-OneCore-CoreSystem-WmiClnt-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-OneCore-CoreSystem-WmiClnt-Package~31bf3856ad364e35~amd64~~10.0.26100.1150 112
+Microsoft-OneCore-CoreSystem-WmiClnt-WOW64-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.1 112
+Microsoft-OneCore-CoreSystem-WmiClnt-WOW64-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-OneCore-CoreSystem-WmiClnt-WOW64-Package~31bf3856ad364e35~amd64~~10.0.26100.1 112
+Microsoft-Windows-WMIC-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-WMIC-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+RebootPending: False
+DONE
+
+##### T8i: remove by /PackagePath
+== remove WMIC ja-JP by /PackagePath
+exit -2146498555 (hex 800f0805)
+== remove Notepad ja-JP by /PackagePath
+exit -2146498555 (hex 800f0805)
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-WMIC-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+RebootPending: False
+DONE
+
+##### T8j: Remove-Capability Notepad (before reboot)
+capability: Microsoft.Windows.Notepad~~~~0.0.1.0
+== before
+Microsoft-Windows-Notepad-FoD-Package-Wrapper~31bf3856ad364e35~amd64~en-US~10.0.26100.34029 112
+Microsoft-Windows-Notepad-FoD-Package-Wrapper~31bf3856ad364e35~amd64~~10.0.26100.34029 112
+Microsoft-Windows-Notepad-FoD-Package-Wrapper~31bf3856ad364e35~wow64~~10.0.26100.34029 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.34029 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~~10.0.26100.34029 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~en-US~10.0.26100.1 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~~10.0.26100.34029 112
+== remove capability
+exit 3010
+== after (before reboot)
+Microsoft-Windows-Notepad-FoD-Package-Wrapper~31bf3856ad364e35~amd64~en-US~10.0.26100.1742 0
+Microsoft-Windows-Notepad-FoD-Package-Wrapper~31bf3856ad364e35~amd64~en-US~10.0.26100.32370 0
+Microsoft-Windows-Notepad-FoD-Package-Wrapper~31bf3856ad364e35~amd64~en-US~10.0.26100.34029 5
+Microsoft-Windows-Notepad-FoD-Package-Wrapper~31bf3856ad364e35~amd64~~10.0.26100.1742 0
+Microsoft-Windows-Notepad-FoD-Package-Wrapper~31bf3856ad364e35~amd64~~10.0.26100.32522 0
+Microsoft-Windows-Notepad-FoD-Package-Wrapper~31bf3856ad364e35~amd64~~10.0.26100.34029 5
+Microsoft-Windows-Notepad-FoD-Package-Wrapper~31bf3856ad364e35~wow64~~10.0.26100.1742 0
+Microsoft-Windows-Notepad-FoD-Package-Wrapper~31bf3856ad364e35~wow64~~10.0.26100.32522 0
+Microsoft-Windows-Notepad-FoD-Package-Wrapper~31bf3856ad364e35~wow64~~10.0.26100.34029 5
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.1742 0
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.32370 0
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.34029 5
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 5
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~~10.0.26100.1742 0
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~~10.0.26100.32522 0
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~~10.0.26100.34029 5
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~en-US~10.0.26100.1 5
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1 5
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~~10.0.26100.1742 0
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~~10.0.26100.32522 0
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~~10.0.26100.34029 5
+RebootPending: True
+DONE
+
+##### T8k: after reboot
+capability: Microsoft.Windows.Notepad~~~~0.0.1.0 NotPresent
+notepad.exe: False
+ja-JP mui: False
+RebootPending: False
+
+
+##### T8l: rollback = Add-Capability Notepad from ISO
+mounted D
+exit 0 (73s)
+capability: Microsoft.Windows.Notepad~~~~0.0.1.0 Installed
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.1 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~~10.0.26100.1 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~en-US~10.0.26100.1 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~~10.0.26100.1 112
+notepad.exe: True
+ja-JP mui: True
+RebootPending: False
+10.0.26100.1 (WinBuild.160101.0800)
+DONE

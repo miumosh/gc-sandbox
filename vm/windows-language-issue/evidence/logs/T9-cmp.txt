@@ -1,0 +1,35 @@
+
+FoD                                                                                   Neutral          EnUS             JaJP              Same
+---                                                                                   -------          ----             ----              ----
+Microsoft-Windows-EnterpriseClientSync-Host-FOD-Package~amd64                         10.0.26100.34029 10.0.26100.34029 10.0.26100.34029  True
+Microsoft-Windows-EnterpriseClientSync-Host-FOD-Package~wow64                         10.0.26100.34029 10.0.26100.34029 10.0.26100.34029  True
+Microsoft-Windows-InternetExplorer-Optional-Package~amd64                             11.0.26100.34029 11.0.26100.34029 11.0.26100.1     False
+Microsoft-Windows-MSPaint-FoD-Package~amd64                                           10.0.26100.34029 10.0.26100.34029 10.0.26100.34029  True
+Microsoft-Windows-MSPaint-FoD-Package~wow64                                           10.0.26100.34029 10.0.26100.1     10.0.26100.1      True
+Microsoft-Windows-MediaPlayer-Package~amd64                                           10.0.26100.34029 10.0.26100.34029 10.0.26100.34029  True
+Microsoft-Windows-MediaPlayer-Package~wow64                                           10.0.26100.34029 10.0.26100.1     10.0.26100.1      True
+Microsoft-Windows-Notepad-FoD-Package~amd64                                           10.0.26100.34029 10.0.26100.34029 10.0.26100.34029  True
+Microsoft-Windows-Notepad-FoD-Package~wow64                                           10.0.26100.34029 10.0.26100.1     10.0.26100.1      True
+Microsoft-Windows-PowerShell-ISE-FOD-Package~amd64                                    10.0.26100.34029 10.0.26100.34029 10.0.26100.34029  True
+Microsoft-Windows-PowerShell-ISE-FOD-Package~wow64                                    10.0.26100.34029 10.0.26100.1     10.0.26100.1      True
+Microsoft-Windows-ProjFS-OptionalFeature-FOD-Package~amd64                            10.0.26100.34029 10.0.26100.34029 10.0.26100.34029  True
+Microsoft-Windows-SenseClient-FoD-Package~amd64                                       10.0.26100.34029 10.0.26100.34029 10.0.26100.34029  True
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-BitmapFonts-FOD-Package~amd64     10.0.26100.1     10.0.26100.1     10.0.26100.1      True
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-MinConsoleFonts-FOD-Package~amd64 10.0.26100.1     10.0.26100.1     10.0.26100.1      True
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-Support-FOD-Package~amd64         10.0.26100.1     10.0.26100.1     10.0.26100.1      True
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-TrueType-FOD-Package~amd64        10.0.26100.1     10.0.26100.1     10.0.26100.1      True
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-UAPFonts-FOD-Package~amd64        10.0.26100.1     10.0.26100.1     10.0.26100.1      True
+Microsoft-Windows-SimpleTCP-FOD-Package~amd64                                         10.0.26100.34029 10.0.26100.1     10.0.26100.1      True
+Microsoft-Windows-SmbDirect-FOD-Package~amd64                                         10.0.26100.34029 10.0.26100.1     10.0.26100.1      True
+Microsoft-Windows-SnippingTool-FoD-Package~amd64                                      10.0.26100.34029 10.0.26100.34029 10.0.26100.34029  True
+Microsoft-Windows-StepsRecorder-Package~amd64                                         10.0.26100.34029 10.0.26100.34029 10.0.26100.34029  True
+Microsoft-Windows-StepsRecorder-Package~wow64                                         10.0.26100.34029 10.0.26100.1     10.0.26100.1      True
+Microsoft-Windows-TFTP-Client-FOD-Package~amd64                                       10.0.26100.34029 10.0.26100.34029 10.0.26100.34029  True
+Microsoft-Windows-Telnet-Client-FOD-Package~amd64                                     10.0.26100.34029 10.0.26100.34029 10.0.26100.34029  True
+Microsoft-Windows-VBSCRIPT-FoD-Package~amd64                                          10.0.26100.34029 10.0.26100.34029 10.0.26100.34029  True
+Microsoft-Windows-VBSCRIPT-FoD-Package~wow64                                          10.0.26100.34029 10.0.26100.1     10.0.26100.1      True
+Microsoft-Windows-WinOcr-FOD-Package~amd64                                            10.0.26100.34029 10.0.26100.34029 10.0.26100.34029  True
+Microsoft-Windows-WinOcr-FOD-Package~wow64                                            10.0.26100.34029 10.0.26100.1     10.0.26100.1      True
+
+
+

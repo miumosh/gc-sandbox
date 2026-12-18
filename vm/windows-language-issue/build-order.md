@@ -12,7 +12,7 @@
 | ISO（マウント、またはフォルダごとコピーしたもの）の `LanguagesAndOptionalFeatures\Microsoft-Windows-Server-Language-Pack_x64_ja-jp.cab` を指定 | **LP と一緒に自動で入る**（導入済みの FOD のもの 15 個） | T7 |
 | LP の cab だけを `C:\work\cabs\` などにコピーして指定 | **入らない → メモ帳などが英語のまま**（今回の事象） | T3 |
 
-ISO 全体（6.4GB）を持ち込めない場合は、LP と一緒に、§2 の表のサテライトの cab も持ち込み、**同じフォルダに置いてから** LP を入れる（または LP の後に `scripts/add-lang-satellites.ps1` で入れる）。※「同じフォルダに置けば自動で入る」ことは、ISO のフォルダでは確認したが、cab を選んで置いたフォルダでは**未確認**。
+ISO 全体（6.4GB）を持ち込めない場合は、LP と一緒に、§2 の表のサテライトの cab も持ち込み（必要なのは 29 個。一覧は procedure.md §7）、**同じフォルダに置いてから** LP を入れる（または LP の後に `scripts/add-lang-satellites.ps1` で入れる）。※「同じフォルダに置けば自動で入る」ことは、ISO のフォルダでは確認したが、cab を選んで置いたフォルダでは**未確認**。
 
 ## 1. 推奨の順番
 
@@ -35,7 +35,7 @@ ISO 全体（6.4GB）を持ち込めない場合は、LP と一緒に、§2 の�
 
 ## 2. 持ち込む cab（ISO 全体を持ち込めない場合）
 
-GCE の公開イメージ（windows-server-2025-dc-v20261216）で、導入済みの FOD に対応して入った ja-JP サテライト（T7。ISO の `LanguagesAndOptionalFeatures\` の中のファイル名）：
+GCE の公開イメージ（windows-server-2025-dc-v20261216）で、導入済みの FOD に対応する ja-JP サテライト 29 個と、LP、言語機能（ISO の `LanguagesAndOptionalFeatures\` の中のファイル名）。後半の 14 個は `Get-WindowsPackage` に出ない FOD のもの（T8）：
 
 ```
 Microsoft-Windows-Server-Language-Pack_x64_ja-jp.cab
@@ -56,6 +56,20 @@ Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
 Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~wow64~ja-JP~.cab
 Microsoft-Windows-InternetExplorer-Optional-Package~31bf3856ad364e35~amd64~ja-JP~.cab
 Microsoft-Windows-SenseClient-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
+Microsoft-Windows-Telnet-Client-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
+Microsoft-Windows-TFTP-Client-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
+Microsoft-Windows-SimpleTCP-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
+Microsoft-Windows-SmbDirect-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
+Microsoft-Windows-ProjFS-OptionalFeature-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
+Microsoft-Windows-WinOcr-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
+Microsoft-Windows-WinOcr-FOD-Package~31bf3856ad364e35~wow64~ja-JP~.cab
+Microsoft-Windows-EnterpriseClientSync-Host-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
+Microsoft-Windows-EnterpriseClientSync-Host-FOD-Package~31bf3856ad364e35~wow64~ja-JP~.cab
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-BitmapFonts-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-MinConsoleFonts-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-Support-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-TrueType-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-UAPFonts-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
 ```
 
 イメージが変われば、導入済みの FOD も変わることがある。`add-lang-satellites.ps1`（`-Apply` なし）で、そのサーバに必要なものを確認する。`Language.Basic` などを `/add-capability` で入れる場合は、`/source` に `metadata\` フォルダ（`FoDMetadata_Client.cab` など）も必要になるので、その場合は `LanguagesAndOptionalFeatures` フォルダ全体を持ち込む方が確実。
@@ -69,7 +83,7 @@ Microsoft-Windows-SenseClient-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab
 | 3 | メモ帳の MUI | `Test-Path C:\Windows\System32\ja-JP\notepad.exe.mui` | True |
 | 4 | 画面 | メモ帳、ペイントを開く | 「無題 - メモ帳」「無題 - ペイント」 |
 | 5 | 新しいユーザー | テスト用のユーザーでサインイン | 最初から日本語 |
-| 6 | 版（LCU の当て直しの後） | `Get-WindowsPackage -Online \| Where-Object PackageName -match 'ja-JP'` | LCU と同じ版になっている（未検証） |
+| 6 | 版（LCU の当て直しの後） | `Get-WindowsPackage -Online \| Where-Object PackageName -match 'ja-JP'` | LCU と同じ版になっている（T9 で確認。IE の ja-JP だけ 11.0.26100.1 のまま） |
 
 **参考にならない項目**：`dism /online /get-intl` の ja-JP の「Partially localized language」は、すべての部品が入っていても変わらない（T7）。言語の部品が足りないかどうかの目安にはならない。
 

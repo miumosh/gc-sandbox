@@ -31,9 +31,9 @@ variable "image" {
 }
 
 variable "machine_type" {
-  description = "本番相当のマシンタイプは不明。DISM の処理が遅くなりすぎない最小限として 4 vCPU／16GB"
+  description = "本番相当のマシンタイプは不明。当初は e2-standard-4。2026-12-18 午後に e2 の在庫切れで起動できず n2d-standard-2 に変更"
   type        = string
-  default     = "e2-standard-4"
+  default     = "n2d-standard-2"
 }
 
 variable "boot_disk_gb" {

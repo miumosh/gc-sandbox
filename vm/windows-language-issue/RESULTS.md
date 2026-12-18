@@ -14,6 +14,8 @@
 | T5 | Language.Basic／Fonts.Jpan を追加 → 英語のまま | 効かない |
 | T6 | メモ帳を削除（再起動）→ ISO から追加 → 日本語（サテライトが自動で入る）。本体が 26100.1 に戻る | 合格（推奨しない） |
 | T7 | ISO のフォルダの中の LP をそのまま指定 → サテライトも自動で入る。新しいユーザーでも日本語 | 合格 |
+| **T8** | **サテライトは削除できない**（`0x800f0805`。入れ方によらない）。親の FOD がなくても exit 0 で入ってしまう。当てる対象は 15 個ではなく **29 個**（`Get-WindowsPackage` に出ない FOD がある）。29 個を入れて日本語、再起動不要 | 重要な注意点 |
+| **T9** | 29 個を入れた後、すでに入っている最新の LCU（KB5143580）を .msu で当て直す → 3010、再起動。**サテライトと LP が LCU の版にそろう**（28/29 が en-US と同じ版。IE だけ 26100.1 のまま）。表示は日本語のまま | 合格 |
 
 
 ## 1. 記録シート
@@ -218,3 +220,67 @@ base から、次の順で行った（システム側の作業は SYSTEM のタ�
 | `get-intl` | 既定のシステム UI 言語は en-US のまま。ja-JP は「Partially localized language, MUI type」のまま。**すべての部品が入っていても「Partially」と表示される**ので、この表示は問題の目安にならない |
 | キーボード | 0411（日本語）だけ（T3 では 0409 と 0411） |
 | `Get-InstalledLanguage` | ja-JP：LpCab、BasicTyping。und-Jpan：Fonts |
+
+### T8：サテライトの削除と切り戻し、当てる対象の洗い出し（2026-12-18 14:03〜14:52）
+
+e2 の在庫切れで起動できなかったため、マシンタイプを **n2d-standard-2** に変えて実施した。ログは `evidence/logs/T8-*.txt`。
+
+**1. サテライトの削除（T7 の状態。サテライトは LP と一緒に自動で入ったもの）**
+
+| 操作 | 結果 |
+|---|---|
+| `dism /online /remove-package /packagename:Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1`（wow64 も） | **`0x800f0805`**（DISM failed. No operation was performed.）。状態は Installed のまま |
+| `Remove-WindowsPackage -Online -PackageName ...` | `0x800f0805`「指定したパッケージは無効な Windows パッケージです。」 |
+| `dism /online /remove-package /packagepath:<cab>` | `0x800f0805` |
+
+**2. 親の FOD がないサテライトを入れる（WMIC。WMIC の FOD は NotPresent）**
+
+| 操作 | 結果 |
+|---|---|
+| `dism /online /add-package /packagepath:...WMIC-FoD-Package~...~amd64~ja-JP~.cab` | **exit 0 で入った**。`Microsoft-Windows-WMIC-FoD-Package~...~ja-JP~10.0.26100.1` が Installed（112）。WMIC の機能は NotPresent のまま |
+| その削除（名前指定、パス指定） | どちらも `0x800f0805`。**単独で `/Add-Package` したものも削除できない** |
+
+→ DISM は親の有無を確かめずに入れる。そして入れたものは消せない。`add-lang-satellites.ps1` に親の確認を入れた。
+
+**3. 親の機能ごと削除と、その切り戻し（メモ帳）**
+
+| 操作 | 結果 |
+|---|---|
+| `dism /online /remove-capability /capabilityname:Microsoft.Windows.Notepad~~~~0.0.1.0` | exit 3010。本体、en-US、ja-JP のサテライトがすべて削除待ち（CurrentState 5） |
+| 再起動 | 機能は NotPresent。`notepad.exe`、`ja-JP\notepad.exe.mui` とも消えた |
+| ISO をマウントし `/add-capability ... /source:D:\LanguagesAndOptionalFeatures /limitaccess` | exit 0（73 秒）。ja-JP サテライトも一緒に入り日本語（`evidence/T8-rollback-readd-capability.png`）。`notepad.exe` は 10.0.26100.1 に戻った（T6 と同じ） |
+
+**4. 当てる対象の洗い出し**
+
+- `Get-WindowsPackage` と `dism /get-packages` は、どちらも 181 個しか出さない。Telnet、TFTP、SimpleTCP などの FOD は、CBS のレジストリ（`HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\Packages`、CurrentState 112 = Installed）にはあるが、一覧に出ない。
+- ISO にある ja-JP サテライト 41 個について、レジストリで親の FOD と ja-JP の有無を調べた（`evidence/logs/T8-satellite-state-*.txt`）。
+  - repro（本番と同じ状態）：**親が入っている 29 個のすべてで ja-JP がない**。残りの 12 個は親が入っていない。
+  - T7 の状態：29 個のすべてに ja-JP が入っていた（Telnet は T8 で単独で入れたので、T7 で入ったかは不明）。→ T7 の方法（ISO のフォルダの中の LP）なら、ほぼすべてが自動で入る。
+- 以前の一覧（15 個）と `lang-check.ps1` の 6c は `Get-WindowsPackage` を使っていたため、14 個を見落としていた。
+
+**5. 29 個の適用（repro の状態）**
+
+- 直した `add-lang-satellites.ps1 -Source C:\work\cabs41`（41 個を置いたフォルダ）の一覧：ADD 29、`skip: FoD not installed` 12。
+- `-Apply`：29 個すべて exit 0、RebootPending False、303 秒。もう一度一覧を出すと ADD 0。
+- メモ帳、ペイントとも日本語（`evidence/T8-29cabs-notepad.png`、`evidence/T8-29cabs-paint.png`）。
+- 直した `lang-check.ps1` の 6c（レジストリを見る）は、VM を止めた後に直したので**まだ実行していない**。
+
+### T9：最新の LCU の当て直し（2026-12-18 15:42〜16:10）
+
+- 最新の LCU は KB5143580（2026-12-10、26100.34034、定例外）。VM（と本番）にすでに入っている。Microsoft Update Catalog から .msu を取得（`windows11.0-kb5143580-x64_bb20f6fca5282bdfa7e60318a930a73da82e53e8.msu` 2,079,552,296 バイト、チェックポイントの `windows11.0-kb5043080-x64_953449672073f8fb99badb4cc6d5d7849b9c83e8.msu` 533,761,740 バイト。SHA-1 はファイル名と一致）。GCS 経由で VM へ（74 秒）。
+- 開始の状態：T8 の最後（repro＋29 個。サテライトはすべて 26100.1）。この状態をスナップショット **wli-win-t8** として取った。
+- `dism /online /add-package /packagepath:<KB5143580 の msu> /norestart`：**exit 3010、907 秒**（n2d-standard-2）。「すでに入っている」で止まらない。
+- 再起動の前：16 個の ja-JP サテライトと LP ja-JP で、26100.1 が削除待ち（5）、新しい版が入る待ち（96）。
+- 再起動（約 2 分）の後（`evidence/logs/T9-2-after-reboot.txt`、`T9-cmp.txt`）：
+
+| 項目 | 結果 |
+|---|---|
+| ja-JP サテライトが 26100.34029 になったもの（16 個） | Notepad／MSPaint／PowerShell-ISE／MediaPlayer／StepsRecorder／VBSCRIPT／WinOcr（各 amd64）、SnippingTool、SenseClient、ProjFS、Telnet、TFTP、EnterpriseClientSync（amd64・wow64） |
+| 26100.1 のまま（en-US も 26100.1 なので一致）（12 個） | 上の各 wow64（Notepad、MSPaint、ISE、MediaPlayer、StepsRecorder、VBSCRIPT、WinOcr）、ServerCoreFonts の 5 個、SimpleTCP、SmbDirect のうち en-US が 26100.1 のもの |
+| **一致しない（1 個）** | **InternetExplorer-Optional-Package~amd64：ja-JP 11.0.26100.1、en-US 11.0.26100.34029** |
+| LP（ja-JP） | 26100.1 → **26100.34034** |
+| ファイル | `ja-JP\notepad.exe.mui`、`ja-JP\mspaint.exe.mui` が 10.0.26100.1 → **10.0.26100.32860**（en-US と同じ） |
+| 表示 | メモ帳、ペイントとも日本語（`evidence/T9-after-lcu-notepad.png`、`T9-after-lcu-paint.png`） |
+
+- 補足：T8 までの記録で `notepad.exe` を 10.0.26100.1 としていたのは `FileVersion`（文字列）の値。実際の版（`FileVersionRaw`）は 10.0.26100.7309 だった（T9 から `FileVersionRaw` で記録）。
+

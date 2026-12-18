@@ -1,0 +1,125 @@
+== dry run
+
+Package                                                                                                State                  
+-------                                                                                                -----                  
+Microsoft-Windows-EnterpriseClientSync-Host-FOD-Package~31bf3856ad364e35~amd64                         ADD                    
+Microsoft-Windows-EnterpriseClientSync-Host-FOD-Package~31bf3856ad364e35~wow64                         ADD                    
+Microsoft-Windows-InternetExplorer-Optional-Package~31bf3856ad364e35~amd64                             ADD                    
+Microsoft-Windows-MediaPlayer-Package~31bf3856ad364e35~amd64                                           ADD                    
+Microsoft-Windows-MediaPlayer-Package~31bf3856ad364e35~wow64                                           ADD                    
+Microsoft-Windows-MSPaint-FoD-Package~31bf3856ad364e35~amd64                                           ADD                    
+Microsoft-Windows-MSPaint-FoD-Package~31bf3856ad364e35~wow64                                           ADD                    
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64                                           ADD                    
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64                                           ADD                    
+Microsoft-Windows-PowerShell-ISE-FOD-Package~31bf3856ad364e35~amd64                                    ADD                    
+Microsoft-Windows-PowerShell-ISE-FOD-Package~31bf3856ad364e35~wow64                                    ADD                    
+Microsoft-Windows-ProjFS-OptionalFeature-FOD-Package~31bf3856ad364e35~amd64                            ADD                    
+Microsoft-Windows-SenseClient-FoD-Package~31bf3856ad364e35~amd64                                       ADD                    
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-BitmapFonts-FOD-Package~31bf3856ad364e35~amd64     ADD                    
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-MinConsoleFonts-FOD-Package~31bf3856ad364e35~amd64 ADD                    
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-Support-FOD-Package~31bf3856ad364e35~amd64         ADD                    
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-TrueType-FOD-Package~31bf3856ad364e35~amd64        ADD                    
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-UAPFonts-FOD-Package~31bf3856ad364e35~amd64        ADD                    
+Microsoft-Windows-SimpleTCP-FOD-Package~31bf3856ad364e35~amd64                                         ADD                    
+Microsoft-Windows-SmbDirect-FOD-Package~31bf3856ad364e35~amd64                                         ADD                    
+Microsoft-Windows-SnippingTool-FoD-Package~31bf3856ad364e35~amd64                                      ADD                    
+Microsoft-Windows-StepsRecorder-Package~31bf3856ad364e35~amd64                                         ADD                    
+Microsoft-Windows-StepsRecorder-Package~31bf3856ad364e35~wow64                                         ADD                    
+Microsoft-Windows-Telnet-Client-FOD-Package~31bf3856ad364e35~amd64                                     ADD                    
+Microsoft-Windows-TFTP-Client-FOD-Package~31bf3856ad364e35~amd64                                       ADD                    
+Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~amd64                                          ADD                    
+Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~wow64                                          ADD                    
+Microsoft-Windows-WinOcr-FOD-Package~31bf3856ad364e35~amd64                                            ADD                    
+Microsoft-Windows-WinOcr-FOD-Package~31bf3856ad364e35~wow64                                            ADD                    
+Microsoft-OneCore-StorageManagement-FoD-Package~31bf3856ad364e35~amd64                                 skip: FoD not installed
+Microsoft-OneCore-StorageManagement-FoD-Package~31bf3856ad364e35~wow64                                 skip: FoD not installed
+Microsoft-Windows-Console-Host-Legacy-FoD-Package~31bf3856ad364e35~amd64                               skip: FoD not installed
+Microsoft-Windows-Printing-PMCPPC-FoD-Package~31bf3856ad364e35~amd64                                   skip: FoD not installed
+Microsoft-Windows-RasRip-Package~31bf3856ad364e35~amd64                                                skip: FoD not installed
+Microsoft-Windows-Server-AppCompat-FoD-Package~31bf3856ad364e35~amd64                                  skip: FoD not installed
+Microsoft-Windows-StorageManagement-FoD-Package~31bf3856ad364e35~amd64                                 skip: FoD not installed
+Microsoft-Windows-StorageManagement-FoD-Package~31bf3856ad364e35~wow64                                 skip: FoD not installed
+Microsoft-Windows-TPM-Diagnostics-FOD-Package~31bf3856ad364e35~amd64                                   skip: FoD not installed
+Microsoft-Windows-TPM-Diagnostics-FOD-Package~31bf3856ad364e35~wow64                                   skip: FoD not installed
+Microsoft-Windows-WMIC-FoD-Package~31bf3856ad364e35~amd64                                              skip: FoD not installed
+Microsoft-Windows-WMIC-FoD-Package~31bf3856ad364e35~wow64                                              skip: FoD not installed
+Dry run. 29 cab(s) to add. Add -Apply to install them.
+== apply
+Microsoft-Windows-EnterpriseClientSync-Host-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-EnterpriseClientSync-Host-FOD-Package~31bf3856ad364e35~wow64~ja-JP~.cab -> exit 0
+Microsoft-Windows-InternetExplorer-Optional-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-MediaPlayer-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-MediaPlayer-Package~31bf3856ad364e35~wow64~ja-JP~.cab -> exit 0
+Microsoft-Windows-MSPaint-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-MSPaint-FoD-Package~31bf3856ad364e35~wow64~ja-JP~.cab -> exit 0
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~ja-JP~.cab -> exit 0
+Microsoft-Windows-PowerShell-ISE-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-PowerShell-ISE-FOD-Package~31bf3856ad364e35~wow64~ja-JP~.cab -> exit 0
+Microsoft-Windows-ProjFS-OptionalFeature-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-SenseClient-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-BitmapFonts-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-MinConsoleFonts-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-Support-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-TrueType-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-UAPFonts-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-SimpleTCP-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-SmbDirect-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-SnippingTool-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-StepsRecorder-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-StepsRecorder-Package~31bf3856ad364e35~wow64~ja-JP~.cab -> exit 0
+Microsoft-Windows-Telnet-Client-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-TFTP-Client-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~wow64~ja-JP~.cab -> exit 0
+Microsoft-Windows-WinOcr-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab -> exit 0
+Microsoft-Windows-WinOcr-FOD-Package~31bf3856ad364e35~wow64~ja-JP~.cab -> exit 0
+RebootPending: False
+apply took 303s
+== dry run after
+
+Package                                                                                                State                  
+-------                                                                                                -----                  
+Microsoft-Windows-EnterpriseClientSync-Host-FOD-Package~31bf3856ad364e35~amd64                         skip: already installed
+Microsoft-Windows-EnterpriseClientSync-Host-FOD-Package~31bf3856ad364e35~wow64                         skip: already installed
+Microsoft-Windows-InternetExplorer-Optional-Package~31bf3856ad364e35~amd64                             skip: already installed
+Microsoft-Windows-MediaPlayer-Package~31bf3856ad364e35~amd64                                           skip: already installed
+Microsoft-Windows-MediaPlayer-Package~31bf3856ad364e35~wow64                                           skip: already installed
+Microsoft-Windows-MSPaint-FoD-Package~31bf3856ad364e35~amd64                                           skip: already installed
+Microsoft-Windows-MSPaint-FoD-Package~31bf3856ad364e35~wow64                                           skip: already installed
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64                                           skip: already installed
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64                                           skip: already installed
+Microsoft-Windows-PowerShell-ISE-FOD-Package~31bf3856ad364e35~amd64                                    skip: already installed
+Microsoft-Windows-PowerShell-ISE-FOD-Package~31bf3856ad364e35~wow64                                    skip: already installed
+Microsoft-Windows-ProjFS-OptionalFeature-FOD-Package~31bf3856ad364e35~amd64                            skip: already installed
+Microsoft-Windows-SenseClient-FoD-Package~31bf3856ad364e35~amd64                                       skip: already installed
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-BitmapFonts-FOD-Package~31bf3856ad364e35~amd64     skip: already installed
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-MinConsoleFonts-FOD-Package~31bf3856ad364e35~amd64 skip: already installed
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-Support-FOD-Package~31bf3856ad364e35~amd64         skip: already installed
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-TrueType-FOD-Package~31bf3856ad364e35~amd64        skip: already installed
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-UAPFonts-FOD-Package~31bf3856ad364e35~amd64        skip: already installed
+Microsoft-Windows-SimpleTCP-FOD-Package~31bf3856ad364e35~amd64                                         skip: already installed
+Microsoft-Windows-SmbDirect-FOD-Package~31bf3856ad364e35~amd64                                         skip: already installed
+Microsoft-Windows-SnippingTool-FoD-Package~31bf3856ad364e35~amd64                                      skip: already installed
+Microsoft-Windows-StepsRecorder-Package~31bf3856ad364e35~amd64                                         skip: already installed
+Microsoft-Windows-StepsRecorder-Package~31bf3856ad364e35~wow64                                         skip: already installed
+Microsoft-Windows-Telnet-Client-FOD-Package~31bf3856ad364e35~amd64                                     skip: already installed
+Microsoft-Windows-TFTP-Client-FOD-Package~31bf3856ad364e35~amd64                                       skip: already installed
+Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~amd64                                          skip: already installed
+Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~wow64                                          skip: already installed
+Microsoft-Windows-WinOcr-FOD-Package~31bf3856ad364e35~amd64                                            skip: already installed
+Microsoft-Windows-WinOcr-FOD-Package~31bf3856ad364e35~wow64                                            skip: already installed
+Microsoft-OneCore-StorageManagement-FoD-Package~31bf3856ad364e35~amd64                                 skip: FoD not installed
+Microsoft-OneCore-StorageManagement-FoD-Package~31bf3856ad364e35~wow64                                 skip: FoD not installed
+Microsoft-Windows-Console-Host-Legacy-FoD-Package~31bf3856ad364e35~amd64                               skip: FoD not installed
+Microsoft-Windows-Printing-PMCPPC-FoD-Package~31bf3856ad364e35~amd64                                   skip: FoD not installed
+Microsoft-Windows-RasRip-Package~31bf3856ad364e35~amd64                                                skip: FoD not installed
+Microsoft-Windows-Server-AppCompat-FoD-Package~31bf3856ad364e35~amd64                                  skip: FoD not installed
+Microsoft-Windows-StorageManagement-FoD-Package~31bf3856ad364e35~amd64                                 skip: FoD not installed
+Microsoft-Windows-StorageManagement-FoD-Package~31bf3856ad364e35~wow64                                 skip: FoD not installed
+Microsoft-Windows-TPM-Diagnostics-FOD-Package~31bf3856ad364e35~amd64                                   skip: FoD not installed
+Microsoft-Windows-TPM-Diagnostics-FOD-Package~31bf3856ad364e35~wow64                                   skip: FoD not installed
+Microsoft-Windows-WMIC-FoD-Package~31bf3856ad364e35~amd64                                              skip: FoD not installed
+Microsoft-Windows-WMIC-FoD-Package~31bf3856ad364e35~wow64                                              skip: FoD not installed
+Dry run. 0 cab(s) to add. Add -Apply to install them.
+DONE

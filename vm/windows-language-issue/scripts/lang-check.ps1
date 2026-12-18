@@ -36,14 +36,15 @@ $pkgs = Get-WindowsPackage -Online
     }
   }
 
-  "===== 6c. FoD packages with en-US satellite but no $Lang satellite (Installed) ====="
-  $inst = $pkgs | Where-Object PackageState -eq 'Installed'
-  $en = $inst | Where-Object PackageName -match '~en-US~'
-  foreach ($p in $en) {
-    $base = $p.PackageName -replace '~en-US~.*$', ''
-    if ($base -notmatch 'FoD|Package') { continue }
-    $hasLang = $inst | Where-Object { $_.PackageName -like "$base~$Lang~*" }
-    if (-not $hasLang) { "MISSING $Lang : $base" }
+  "===== 6c. FoDs with an en-US satellite but no $Lang satellite (CBS registry, Installed) ====="
+  # Get-WindowsPackage does not list some FoDs (Telnet, TFTP, SimpleTCP, WinOcr, ServerCoreFonts...), so read the registry (T8)
+  $cbs = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\Packages'
+  $regInst = Get-ChildItem $cbs | Where-Object { $_.GetValue('CurrentState') -eq 112 } | ForEach-Object PSChildName
+  foreach ($p in ($regInst | Where-Object { $_ -match '~(amd64|wow64)~en-US~' })) {
+    $base = $p -replace '~en-US~.*$', ''
+    if ($base -notmatch 'FoD-Package|FOD-Package|MediaPlayer-Package|StepsRecorder-Package|InternetExplorer-Optional-Package|RasRip-Package') { continue }
+    if ($base -match 'Wrapper') { continue }
+    if (-not ($regInst | Where-Object { $_ -like "$base~$Lang~*" })) { "MISSING $Lang : $base" }
   }
 
   "===== 7. LXP ====="

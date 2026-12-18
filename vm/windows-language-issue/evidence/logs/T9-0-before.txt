@@ -1,0 +1,56 @@
+== 2026-12-18T15:51:30
+-- ja-JP satellites (FoD) installed/pending
+Microsoft-Windows-EnterpriseClientSync-Host-FOD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-EnterpriseClientSync-Host-FOD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-InternetExplorer-Optional-Package~31bf3856ad364e35~amd64~ja-JP~11.0.26100.1 112
+Microsoft-Windows-MediaPlayer-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-MediaPlayer-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-MSPaint-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-MSPaint-FoD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-PowerShell-ISE-FOD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-PowerShell-ISE-FOD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-ProjFS-OptionalFeature-FOD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-SenseClient-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-BitmapFonts-FOD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-MinConsoleFonts-FOD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-Support-FOD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-TrueType-FOD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-UAPFonts-FOD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-SimpleTCP-FOD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-SmbDirect-FOD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-SnippingTool-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-StepsRecorder-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-StepsRecorder-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-Telnet-Client-FOD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-TFTP-Client-FOD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-WinOcr-FOD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-WinOcr-FOD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1 112
+-- Notepad / LP / RollupFix
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~~10.0.26100.34029 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.34029 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~~10.0.26100.34029 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~en-US~10.0.26100.1 112
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-Server-LanguagePack-Package~31bf3856ad364e35~amd64~en-US~10.0.26100.34034 112
+Microsoft-Windows-Server-LanguagePack-Package~31bf3856ad364e35~amd64~ja-JP~10.0.26100.1 112
+Microsoft-Windows-Server-LanguagePack-Package-Wrapper~31bf3856ad364e35~amd64~en-US~10.0.26100.34034 112
+Package_for_RollupFix~31bf3856ad364e35~amd64~~26100.34034.1.1 112
+Package_for_ServicingStack_32500~31bf3856ad364e35~amd64~~26100.32500.1.0 112
+Package_for_ServicingStack_34029~31bf3856ad364e35~amd64~~26100.34029.1.15 112
+-- files
+System32\notepad.exe : 10.0.26100.7309
+System32\en-US\notepad.exe.mui : 10.0.26100.32860
+System32\ja-JP\notepad.exe.mui : 10.0.26100.1
+SysWOW64\notepad.exe : 10.0.26100.7309
+SysWOW64\ja-JP\notepad.exe.mui : MISSING
+System32\mspaint.exe : 10.0.26100.33648
+System32\ja-JP\mspaint.exe.mui : 10.0.26100.1
+System32\ja-JP\cmd.exe.mui : 10.0.26100.1
+System32\en-US\mspaint.exe.mui : 10.0.26100.32860
+OS build: 26100.34034
+RebootPending: False

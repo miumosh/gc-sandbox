@@ -1,0 +1,47 @@
+﻿
+FoD                                                                                                    Installed  EnUS JaJP
+---                                                                                                    ---------  ---- ----
+Microsoft-OneCore-StorageManagement-FoD-Package~31bf3856ad364e35~amd64                                     False False     
+Microsoft-OneCore-StorageManagement-FoD-Package~31bf3856ad364e35~wow64                                     False False     
+Microsoft-Windows-Console-Host-Legacy-FoD-Package~31bf3856ad364e35~amd64                                   False False     
+Microsoft-Windows-EnterpriseClientSync-Host-FOD-Package~31bf3856ad364e35~amd64                              True  True     
+Microsoft-Windows-EnterpriseClientSync-Host-FOD-Package~31bf3856ad364e35~wow64                              True  True     
+Microsoft-Windows-InternetExplorer-Optional-Package~31bf3856ad364e35~amd64                                  True  True     
+Microsoft-Windows-MSPaint-FoD-Package~31bf3856ad364e35~amd64                                                True  True     
+Microsoft-Windows-MSPaint-FoD-Package~31bf3856ad364e35~wow64                                                True  True     
+Microsoft-Windows-MediaPlayer-Package~31bf3856ad364e35~amd64                                                True  True     
+Microsoft-Windows-MediaPlayer-Package~31bf3856ad364e35~wow64                                                True  True     
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64                                                True  True     
+Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64                                                True  True     
+Microsoft-Windows-PowerShell-ISE-FOD-Package~31bf3856ad364e35~amd64                                         True  True     
+Microsoft-Windows-PowerShell-ISE-FOD-Package~31bf3856ad364e35~wow64                                         True  True     
+Microsoft-Windows-Printing-PMCPPC-FoD-Package~31bf3856ad364e35~amd64                                       False False     
+Microsoft-Windows-ProjFS-OptionalFeature-FOD-Package~31bf3856ad364e35~amd64                                 True  True     
+Microsoft-Windows-RasRip-Package~31bf3856ad364e35~amd64                                                    False False     
+Microsoft-Windows-SenseClient-FoD-Package~31bf3856ad364e35~amd64                                            True  True     
+Microsoft-Windows-Server-AppCompat-FoD-Package~31bf3856ad364e35~amd64                                      False False     
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-BitmapFonts-FOD-Package~31bf3856ad364e35~amd64          True  True     
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-MinConsoleFonts-FOD-Package~31bf3856ad364e35~amd64      True  True     
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-Support-FOD-Package~31bf3856ad364e35~amd64              True  True     
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-TrueType-FOD-Package~31bf3856ad364e35~amd64             True  True     
+Microsoft-Windows-ServerCoreFonts-NonCritical-Fonts-UAPFonts-FOD-Package~31bf3856ad364e35~amd64             True  True     
+Microsoft-Windows-SimpleTCP-FOD-Package~31bf3856ad364e35~amd64                                              True  True     
+Microsoft-Windows-SmbDirect-FOD-Package~31bf3856ad364e35~amd64                                              True  True     
+Microsoft-Windows-SnippingTool-FoD-Package~31bf3856ad364e35~amd64                                           True  True     
+Microsoft-Windows-StepsRecorder-Package~31bf3856ad364e35~amd64                                              True  True     
+Microsoft-Windows-StepsRecorder-Package~31bf3856ad364e35~wow64                                              True  True     
+Microsoft-Windows-StorageManagement-FoD-Package~31bf3856ad364e35~amd64                                     False False     
+Microsoft-Windows-StorageManagement-FoD-Package~31bf3856ad364e35~wow64                                     False False     
+Microsoft-Windows-TFTP-Client-FOD-Package~31bf3856ad364e35~amd64                                            True  True     
+Microsoft-Windows-TPM-Diagnostics-FOD-Package~31bf3856ad364e35~amd64                                       False False     
+Microsoft-Windows-TPM-Diagnostics-FOD-Package~31bf3856ad364e35~wow64                                       False False     
+Microsoft-Windows-Telnet-Client-FOD-Package~31bf3856ad364e35~amd64                                          True  True     
+Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~amd64                                               True  True     
+Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~wow64                                               True  True     
+Microsoft-Windows-WMIC-FoD-Package~31bf3856ad364e35~amd64                                                  False False     
+Microsoft-Windows-WMIC-FoD-Package~31bf3856ad364e35~wow64                                                  False False     
+Microsoft-Windows-WinOcr-FOD-Package~31bf3856ad364e35~amd64                                                 True  True     
+Microsoft-Windows-WinOcr-FOD-Package~31bf3856ad364e35~wow64                                                 True  True     
+
+
+

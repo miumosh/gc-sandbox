@@ -1,0 +1,6 @@
+Deployment Image Servicing and Management tool
+Version: 10.0.26100.5074
+Image Version: 10.0.26100.34034
+Processing 1 of 1 - 
+[                           1.0%                           ] 
+The operation completed successfully.

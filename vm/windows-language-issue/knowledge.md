@@ -16,19 +16,22 @@
 
 | 操作 | サテライトはどうなるか |
 |---|---|
-| LP を **ISO のフォルダの中から**指定して `/Add-Package` | **導入済みの FOD のサテライトが、LP と一緒に自動で入る**（T7。15 個が LP と同じ時刻に入った） |
+| LP を **ISO のフォルダの中から**指定して `/Add-Package` | **導入済みの FOD のサテライトが、LP と一緒に自動で入る**（T7。親の FOD が入っている 29 個のほぼすべて。T8 で確認） |
 | LP の cab を**別のフォルダにコピーして** `/Add-Package` | 入らない（T3。今回の事象の原因） |
 | `/Add-Capability Language.Basic`／`Fonts.Jpan`（`/Source:<ISO>`） | 入らない（T5） |
 | FOD を `/Add-Capability`（`/Source:<ISO>`）で入れ直す | その FOD のサテライトが一緒に入る（T6）。本体も ISO の版になる |
 | サテライトを `/Add-Package` | 入る。再起動は不要（T4） |
 
 - DISM がどこからサテライトを探しているか（LP と同じフォルダか、ISO の `metadata` か）は確認していない。Microsoft のドキュメントには「ISO をリポジトリとして言語を追加すると、導入済みの FOD に合うサテライトも入る」（Windows 11）とある。
+- **サテライトは単独で削除できない**。`/Remove-Package`（名前指定、パス指定）も `Remove-WindowsPackage` も `0x800f0805`。LP と一緒に入ったものも、単独で入れたものも同じ（T8）。消えるのは、親の FOD を `/Remove-Capability` で消したときだけ。
+- **親の FOD が入っていなくても、サテライトの `/Add-Package` は exit 0 で成功する**（T8。WMIC）。DISM は止めてくれない。
+- **`Get-WindowsPackage` と `dism /get-packages` は、一部の FOD（Telnet、TFTP、SimpleTCP、WinOcr、ServerCoreFonts、ProjFS、SmbDirect、EnterpriseClientSync）を一覧に出さない**。入っているかは CBS のレジストリ（`HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\Packages\<名前>` の `CurrentState`。112 = Installed、5 = 削除待ち）で見る（T8）。
 - 削除（`/Remove-Capability`）の後は再起動が必要（3010）。再起動せずに追加すると **1168** で失敗する（T6）。
 
 ## 3. 版（バージョン）について
 
 - LOF ISO の部品は **26100.1**。OS が 26100.34034 でも、LP とサテライトを 26100.1 のまま入れて、**表示は正しく日本語になった**（MUI の版が違っても読み込まれる）。
-- Microsoft は、言語の部品を足した後に LCU を当て直すことを求めている（版をそろえる、修正を入れる）。LCU がすでに入っていると WSUS／Windows Update では同じものを配らないので、.msu を手動で当てる。**当て直した後に版がそろうかは未検証**。
+- Microsoft は、言語の部品を足した後に LCU を当て直すことを求めている（版をそろえる、修正を入れる）。LCU がすでに入っていると WSUS／Windows Update では同じものを配らないので、.msu を手動で当てる。**同じ LCU の .msu を当て直すと、DISM は止まらずに処理し（3010、約 15 分）、再起動の後に ja-JP サテライトと LP が LCU の版にそろった**（T9。29 個中 28 個が en-US と同じ版。IE の ja-JP だけ 11.0.26100.1 のまま）。
 - GCE の公開イメージは、もともと `Notepad-FoD-Package~wow64~en-US` だけが 26100.1（本番の環境でもそうなっていた。本番の作業によるものではない）。
 
 ## 4. 表示言語の設定

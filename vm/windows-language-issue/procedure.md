@@ -139,18 +139,40 @@ Test-Path C:\Windows\System32\ja-JP\notepad.exe.mui                             
 
 ## 7. ほかのアプリについて
 
-メモ帳以外にも、同じ理由で日本語になっていない FOD がある。検証の VM（GCE の公開イメージ v20261216）では、次の FOD の ja-JP サテライトが入っていなかった（いずれも ISO にある）。
+メモ帳以外にも、同じ理由で日本語になっていない FOD がある。検証の VM（GCE の公開イメージ v20261216）で、「en-US のサテライトは入っているのに ja-JP のサテライトがない」FOD を調べた結果（T3 の `lang-check.ps1` の 6c）が次の表。ISO のフォルダの中にある言語パックから入れた T7 では、表の 15 個がすべて自動で入った。
 
-| FOD | 主なアプリ |
-|---|---|
-| `Microsoft-Windows-MSPaint-FoD-Package`（amd64・wow64） | ペイント |
-| `Microsoft-Windows-PowerShell-ISE-FOD-Package`（amd64・wow64） | PowerShell ISE |
-| `Microsoft-Windows-MediaPlayer-Package`（amd64・wow64） | Windows Media Player |
-| `Microsoft-Windows-StepsRecorder-Package`（amd64・wow64） | ステップ記録ツール |
-| `Microsoft-Windows-SnippingTool-FoD-Package`（amd64） | Snipping Tool |
-| `Microsoft-Windows-VBSCRIPT-FoD-Package`（amd64・wow64） | VBScript のメッセージ |
-| `Microsoft-Windows-InternetExplorer-Optional-Package`（amd64） | IE のモード |
-| `Microsoft-Windows-SenseClient-FoD-Package`（amd64） | Microsoft Defender for Endpoint |
+ISO の中のパスはどれも `\LanguagesAndOptionalFeatures\` の直下（ISO を D: にマウントすれば `D:\LanguagesAndOptionalFeatures\…`）。名前の共通部分 `~31bf3856ad364e35~` は省略していない。
+
+| # | ISO の中のパス | サイズ（バイト） | 主なアプリ |
+|---|---|---:|---|
+| 1 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab` | 23,767 | メモ帳 |
+| 2 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-Notepad-FoD-Package~31bf3856ad364e35~wow64~ja-JP~.cab` | 18,616 | メモ帳（32 ビット版、SysWOW64） |
+| 3 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-MSPaint-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab` | 30,165 | ペイント |
+| 4 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-MSPaint-FoD-Package~31bf3856ad364e35~wow64~ja-JP~.cab` | 30,245 | ペイント（32 ビット版） |
+| 5 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-PowerShell-ISE-FOD-Package~31bf3856ad364e35~amd64~ja-JP~.cab` | 307,865 | PowerShell ISE |
+| 6 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-PowerShell-ISE-FOD-Package~31bf3856ad364e35~wow64~ja-JP~.cab` | 38,332 | PowerShell ISE（x86） |
+| 7 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-MediaPlayer-Package~31bf3856ad364e35~amd64~ja-JP~.cab` | 160,406 | Windows Media Player |
+| 8 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-MediaPlayer-Package~31bf3856ad364e35~wow64~ja-JP~.cab` | 54,894 | Windows Media Player（32 ビット版） |
+| 9 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-StepsRecorder-Package~31bf3856ad364e35~amd64~ja-JP~.cab` | 22,745 | ステップ記録ツール |
+| 10 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-StepsRecorder-Package~31bf3856ad364e35~wow64~ja-JP~.cab` | 18,538 | ステップ記録ツール（32 ビット版） |
+| 11 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab` | 25,930 | VBScript のメッセージ |
+| 12 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-VBSCRIPT-FoD-Package~31bf3856ad364e35~wow64~ja-JP~.cab` | 21,608 | VBScript のメッセージ（32 ビット版） |
+| 13 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-SnippingTool-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab` | 26,738 | Snipping Tool |
+| 14 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-InternetExplorer-Optional-Package~31bf3856ad364e35~amd64~ja-JP~.cab` | 31,307 | IE のモード |
+| 15 | `\LanguagesAndOptionalFeatures\Microsoft-Windows-SenseClient-FoD-Package~31bf3856ad364e35~amd64~ja-JP~.cab` | 32,128 | Microsoft Defender for Endpoint |
+
+合計 約 0.8 MB。
+
+- **当てなくてよいもの**：`Microsoft-Windows-Licenses-ServerTurbine-Package`（amd64）も 6c に出るが、ISO に ja-JP の cab がなく、T7（正しい手順）でも入らなかった。ライセンスの部品で表示に関係しないので対象外。
+- **表示には不要だが、build-order.md では入れているもの**（言語機能。T5 で、これだけでは直らないことを確認済み）：
+  - `\LanguagesAndOptionalFeatures\Microsoft-Windows-LanguageFeatures-Basic-ja-jp-Package~31bf3856ad364e35~amd64~~.cab`（60,590,466 バイト）
+  - `\LanguagesAndOptionalFeatures\Microsoft-Windows-LanguageFeatures-Fonts-Jpan-Package~31bf3856ad364e35~amd64~~.cab`（53,180,839 バイト）
+- **まとめて取り出す（インターネット側の Linux 端末）**：表の 15 個だけを取り出すには次のようにする。ISO には ja-JP のサテライトが全部で 41 個（約 8.7 MB）あるので、迷うときは `'~(amd64|wow64)~ja-JP~\.cab$'` で全部を持ち込み、`add-lang-satellites.ps1` に必要なものだけを選ばせてもよい。
+
+  ```bash
+  venv/bin/python iso-extract.py lof.iso extract '(Notepad-FoD|MSPaint-FoD|PowerShell-ISE-FOD|MediaPlayer|StepsRecorder|VBSCRIPT-FoD|SnippingTool-FoD|InternetExplorer-Optional|SenseClient-FoD)-Package~31bf3856ad364e35~(amd64|wow64)~ja-JP~\.cab$' ./cabs
+  ```
+- **本番で対象がこの表と同じとは限らない**：入っている FOD が検証の VM と違えば、必要な cab も変わる。本番で `lang-check.ps1` の 6c、または `add-lang-satellites.ps1`（`-Apply` なし）を実行して、足りないものの一覧を確かめてから持ち込むこと。
 
 試験の対象（インプット §8 No.8）に含まれるなら、同じ方法で入れる。まとめて入れるには `scripts/add-lang-satellites.ps1`（入っている FOD に合う ja-JP の cab を探して入れる。`-Apply` を付けなければ一覧を出すだけ）を使う。
 

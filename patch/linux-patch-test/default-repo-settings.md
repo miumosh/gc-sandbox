@@ -52,39 +52,7 @@ GCE の公開イメージから作った VM で、`/etc/yum.repos.d/` に最初�
 
 ## 3. RHEL 8.10（ptc-cli-rhel8）の既定の cat 結果
 
-### 3-1. rh-cloud.repo の section と enabled（27 個）
-
-| section | enabled |
-|---|---|
-| `rhui-codeready-builder-for-rhel-8-aarch64-rhui-debug-rpms` | 1 |
-| `rhui-codeready-builder-for-rhel-8-aarch64-rhui-rpms` | 1 |
-| `rhui-codeready-builder-for-rhel-8-aarch64-rhui-source-rpms` | 1 |
-| `rhui-codeready-builder-for-rhel-8-x86_64-rhui-debug-rpms` | 1 |
-| `rhui-codeready-builder-for-rhel-8-x86_64-rhui-rpms` | 1 |
-| `rhui-codeready-builder-for-rhel-8-x86_64-rhui-source-rpms` | 1 |
-| `rhui-rhel-8-for-aarch64-appstream-debug-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-aarch64-appstream-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-aarch64-appstream-source-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-aarch64-baseos-debug-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-aarch64-baseos-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-aarch64-baseos-source-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-aarch64-supplementary-debug-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-aarch64-supplementary-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-aarch64-supplementary-source-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-x86_64-appstream-rhui-debug-rpms` | 1 |
-| `rhui-rhel-8-for-x86_64-appstream-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-x86_64-appstream-rhui-source-rpms` | 1 |
-| `rhui-rhel-8-for-x86_64-baseos-rhui-debug-rpms` | 1 |
-| `rhui-rhel-8-for-x86_64-baseos-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-x86_64-baseos-rhui-source-rpms` | 1 |
-| `rhui-rhel-8-for-x86_64-highavailability-debug-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-x86_64-highavailability-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-x86_64-highavailability-source-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-x86_64-supplementary-rhui-debug-rpms` | 1 |
-| `rhui-rhel-8-for-x86_64-supplementary-rhui-rpms` | 1 |
-| `rhui-rhel-8-for-x86_64-supplementary-rhui-source-rpms` | 1 |
-
-### 3-2. /etc/yum.repos.d/google-cloud.repo
+### 3-1. /etc/yum.repos.d/google-cloud.repo
 
 ```ini
 $ cat /etc/yum.repos.d/google-cloud.repo
@@ -106,7 +74,7 @@ gpgkey=https://packages.cloud.google.com/yum/doc/yum-key.gpg
        https://packages.cloud.google.com/yum/doc/rpm-package-key.gpg
 ```
 
-### 3-3. /etc/yum.repos.d/redhat.repo
+### 3-2. /etc/yum.repos.d/redhat.repo
 
 ```ini
 $ cat /etc/yum.repos.d/redhat.repo
@@ -122,9 +90,7 @@ $ cat /etc/yum.repos.d/redhat.repo
 #
 ```
 
-### 3-4. /etc/yum.repos.d/rh-cloud.repo
-
-<details><summary>全文（長いので折りたたみ）</summary>
+### 3-3. /etc/yum.repos.d/rh-cloud.repo
 
 ```ini
 $ cat /etc/yum.repos.d/rh-cloud.repo
@@ -426,28 +392,9 @@ sslclientcert=/etc/pki/rhui/product/content.crt
 sslclientkey=/etc/pki/rhui/key.pem
 ```
 
-</details>
-
 ## 4. RHEL 10.2 EUS（ptc-cli-rhel102）の既定の cat 結果
 
-### 4-1. rh-cloud.repo の section と enabled（12 個）
-
-| section | enabled |
-|---|---|
-| `rhui-codeready-builder-for-rhel-10-x86_64-eus-rhui-debug-rpms` | 1 |
-| `rhui-codeready-builder-for-rhel-10-x86_64-eus-rhui-rpms` | 1 |
-| `rhui-codeready-builder-for-rhel-10-x86_64-eus-rhui-source-rpms` | 1 |
-| `rhui-rhel-10-for-x86_64-appstream-eus-rhui-debug-rpms` | 1 |
-| `rhui-rhel-10-for-x86_64-appstream-eus-rhui-rpms` | 1 |
-| `rhui-rhel-10-for-x86_64-appstream-eus-rhui-source-rpms` | 1 |
-| `rhui-rhel-10-for-x86_64-baseos-eus-rhui-debug-rpms` | 1 |
-| `rhui-rhel-10-for-x86_64-baseos-eus-rhui-rpms` | 1 |
-| `rhui-rhel-10-for-x86_64-baseos-eus-rhui-source-rpms` | 1 |
-| `rhui-rhel-10-for-x86_64-supplementary-eus-rhui-debug-rpms` | 1 |
-| `rhui-rhel-10-for-x86_64-supplementary-eus-rhui-rpms` | 1 |
-| `rhui-rhel-10-for-x86_64-supplementary-eus-rhui-source-rpms` | 1 |
-
-### 4-2. /etc/yum.repos.d/google-cloud.repo
+### 4-1. /etc/yum.repos.d/google-cloud.repo
 
 ```ini
 $ cat /etc/yum.repos.d/google-cloud.repo
@@ -469,7 +416,7 @@ repo_gpgcheck=0
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-google-v10.gpg
 ```
 
-### 4-3. /etc/yum.repos.d/redhat.repo
+### 4-2. /etc/yum.repos.d/redhat.repo
 
 ```ini
 $ cat /etc/yum.repos.d/redhat.repo
@@ -485,9 +432,7 @@ $ cat /etc/yum.repos.d/redhat.repo
 #
 ```
 
-### 4-4. /etc/yum.repos.d/rh-cloud.repo
-
-<details><summary>全文（長いので折りたたみ）</summary>
+### 4-3. /etc/yum.repos.d/rh-cloud.repo
 
 ```ini
 $ cat /etc/yum.repos.d/rh-cloud.repo
@@ -623,6 +568,3 @@ sslcacert=/etc/pki/rhui/ca.crt
 sslclientcert=/etc/pki/rhui/product/content.crt
 sslclientkey=/etc/pki/rhui/key.pem
 ```
-
-</details>
-

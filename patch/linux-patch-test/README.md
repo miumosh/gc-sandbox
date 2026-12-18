@@ -8,7 +8,7 @@
 - 状態: **第 1 段階の検証完了（環境は稼働中。destroy 前）**
 - 検証依頼の詳細: [docs/RHELパッケージ統一管理_検証依頼.md](docs/RHELパッケージ統一管理_検証依頼.md)
 - 料金: [COST.md](COST.md)／経緯: [HISTORY.md](HISTORY.md)／結果: [RESULTS.md](RESULTS.md)
-- まとめ: [yum-patch-settings.md](yum-patch-settings.md)（設定値）／[yum-patch-settings-modification.md](yum-patch-settings-modification.md)（デフォルトからの変更点）／[default-repo-settings.md](default-repo-settings.md)（/etc/yum.repos.d/ の既定の内容）／[disk_size.md](disk_size.md)（容量）／[connection.md](connection.md)（接続方法）／[yum-patch-settings-check.md](yum-patch-settings-check.md)（動作確認テスト）／[patch-settings-checks.md](patch-settings-checks.md)（Yum の確認テスト項目、Excel 版あり）／[patching.md](patching.md)（各 VM へのパッチ適用手順、Excel 版あり）
+- まとめ: [yum-patch-settings.md](yum-patch-settings.md)（設定値）／[yum-patch-settings-modification.md](yum-patch-settings-modification.md)（デフォルトからの変更点）／[default-repo-settings.md](default-repo-settings.md)（/etc/yum.repos.d/ の既定の内容）／[disk_size.md](disk_size.md)（容量）／[connection.md](connection.md)（接続方法）／[yum-patch-settings-check.md](yum-patch-settings-check.md)（動作確認テスト）／[patch-settings-checks.md](patch-settings-checks.md)（Yum の確認テスト項目、Excel 版あり）／[patching.md](patching.md)（各 VM へのパッチ適用手順、Excel 版あり）／[middle-install-settings.md](middle-install-settings.md)（ミドルウェアを入れるための設定）
 
 ## 1. 全体像と段階
 

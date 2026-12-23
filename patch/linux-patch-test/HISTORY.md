@@ -77,3 +77,5 @@
 - ユーザーから「実際の運用はどうすべきか」と質問。標準の repo の redhat-release と kernel のビルド日を調べ、標準の 10.2 は 10.3 の公開（kernel は 2026-11-04 が最後）で修正が止まり、猶予がないことを確認した。クライアントのイメージ（EUS 版だけか、標準版を含むか）で方針を分け、eus-to-rhui.md の 6 章にまとめた。
 - ユーザーの依頼で、参考資料に jpaztech の記事（Azure の EUS／非 EUS の切り替え手順）を加え、eus-to-rhui.md の 6-5 で今回の結果と比べた。食い違いはない（非 EUS にすると最新のマイナー版になる、EUS は版が分岐している、releasever を消す）。記事にはライセンスの記載がなく、非 EUS→EUS の手順を Google Cloud の標準版の VM でそのまま使うと、EUS の料金を払わずに EUS の中身を使うことになる点を注記した。
 - ユーザーの依頼で、概要版 eus-to-rhui.summary.md（変更できるか、必要なこと、懸念点：規約・コスト・その他）を作成した。
+- ユーザーの指示で ptc-yum と ptc-cli-rhel102 を停止した。3 台とも停止中（ディスク代だけかかる）。
+- ユーザーの依頼で、default-repo-settings.md の 5 章に、標準版 RHEL 10（rhel-10）の既定の repo ファイル 3 つの中身を追記した。rh-cloud.repo は google-rhui-client-rhel10-10.4-1 を公開 repo からメモリ上に読み込んでファイルだけ取り出し（RPM 本体はディスクに書いていない）、sha256 が T11 の値と一致。google-cloud.repo と redhat.repo は T11 の sha256 が EUS 版と一致したので同じ中身。

@@ -3,7 +3,7 @@
 GCE の公開イメージから作った VM で、`/etc/yum.repos.d/` に最初から入っている repo ファイルの内容をまとめる。
 
 - 作成日: 2026-12-18
-- 対象: ptc-cli-rhel8（`rhel-cloud/rhel-8`、RHEL 8.10）、ptc-cli-rhel102（`rhel-cloud/rhel-10-2-eus`、RHEL 10.2）。ptc-yum（RHEL 8.10）は ptc-cli-rhel8 と同じ内容（3 ファイルとも一致を確認）
+- 対象: ptc-cli-rhel8（`rhel-cloud/rhel-8`、RHEL 8.10）、ptc-cli-rhel102（`rhel-cloud/rhel-10-2-eus`、RHEL 10.2）、標準版の RHEL 10（`rhel-cloud/rhel-10`、RHEL 10.3。5 章）。ptc-yum（RHEL 8.10）は ptc-cli-rhel8 と同じ内容（3 ファイルとも一致を確認）
 - イメージは 2026-12 時点のもの。イメージやパッケージが新しくなると内容も変わりうる
 
 ## 1. 取得方法と確からしさ
@@ -28,6 +28,9 @@ GCE の公開イメージから作った VM で、`/etc/yum.repos.d/` に最初�
 | RHEL 10.2 | `rh-cloud.repo` | `google-rhui-client-rhel10-eus-10.5-1.x86_64`（`%config`、noreplace なし） | 5,769 B | RHUI の EUS の repo 12 個（x86_64 のみ） | **すべて 1** |
 | RHEL 10.2 | `google-cloud.repo` | なし | 515 B | Google のエージェントと Cloud SDK の 2 個 | すべて 1 |
 | RHEL 10.2 | `redhat.repo` | なし | 376 B | コメントだけ（repo なし） | — |
+| RHEL 10（標準、10.3） | `rh-cloud.repo` | `google-rhui-client-rhel10-10.4-1.x86_64` | 6,771 B | RHUI の標準の repo 15 個（x86_64 のみ、extensions を含む） | **すべて 1** |
+| RHEL 10（標準、10.3） | `google-cloud.repo` | なし | 515 B | RHEL 10.2 と同じ中身 | すべて 1 |
+| RHEL 10（標準、10.3） | `redhat.repo` | なし | 376 B | RHEL 10.2 と同じ中身 | — |
 
 検証で追加したファイル（既定にはない）: `local-rhel8.repo`、`local-rhel10.repo`（クライアント）、`rh10-rh-cloud.repo`（Yum サーバ）。
 
@@ -591,3 +594,230 @@ sslclientkey=/etc/pki/rhui/key.pem
 - EUS か通常版かは、**イメージに入っている RHUI クライアントのパッケージ**（`-eus` が付くか）と、ライセンスで決まる。repo ファイルの `enabled=` で切り替わるものではない。
 - 2026-12-15 版の公開イメージで EUS があるのは 10.0 と 10.2 だけ（`rhel-10-0-eus`、`rhel-10-2-eus`）。10.3 には EUS 版がない（推測：Red Hat の EUS が偶数のマイナー版だけを対象にしているため）。
 - debug／source の repo まで enabled=1 になっている理由は、Google の公開情報では見つからなかった。
+
+### 5-1. 確からしさ
+
+| ファイル | 既定の内容の出どころ | 確からしさ |
+|---|---|---|
+| `rh-cloud.repo` | 所有パッケージ `google-rhui-client-rhel10-10.4-1.x86_64`（Google の公開 repo `google-compute-engine-el10-x86_64-stable`）からファイルだけを取り出した（2026-12-23） | **確定**。6,771 B、sha256 `19eaad72e6ec…cb5a57` が、T11 の VM で取った値と一致した |
+| `google-cloud.repo` | T11 の sha256 が、EUS 版（T0）のファイルと一致した | **確定**。中身は 4-1 と同じ（515 B、sha256 `43b8a069fcb9…e50a767`） |
+| `redhat.repo` | 同上 | **確定**。中身は 4-2 と同じ（376 B、sha256 `8fd9763cd2da…b28248`） |
+
+EUS 版（4-3）との違いは `rh-cloud.repo` だけ：
+
+| 項目 | 標準（`rhel-10`） | EUS（`rhel-10-2-eus`） |
+|---|---|---|
+| repo ID | `rhui-rhel-10-for-x86_64-<repo>-rhui-<種類>`、`rhui-codeready-builder-for-rhel-10-x86_64-rhui-<種類>` | `-eus-` が入る（例：`rhui-rhel-10-for-x86_64-baseos-eus-rhui-rpms`） |
+| name | `… (RPMs) from RHUI` など | `… - Extended Update Support from RHUI (RPMs)` |
+| mirrorlist | `…/content/dist/rhel10/rhui/$releasever/x86_64/…` | `…/content/eus/rhel10/rhui/$releasever/x86_64/…` |
+| repo の数 | 15（extensions を含む） | 12 |
+| `enabled`、`gpgcheck`、`gpgkey`、`ssl*` | すべて 1、同じ鍵、同じ証明書のパス | 同じ（ただし証明書の中身は別物。eus-to-rhui.md の E1） |
+| `$releasever` | `/etc/dnf/vars/releasever` がないので `10`（最新のマイナー版） | `10.2` に固定 |
+
+### 5-2. /etc/yum.repos.d/google-cloud.repo（EUS 版と同じ）
+
+```ini
+$ cat /etc/yum.repos.d/google-cloud.repo
+[google-compute-engine]
+name=Google Compute Engine
+baseurl=https://packages.cloud.google.com/yum/repos/google-compute-engine-el10-x86-64-stable
+enabled=1
+gpgcheck=1
+repo_gpgcheck=0
+# POINT TO THE LOCAL BINARY FILE
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-google-v10.gpg
+[google-cloud-sdk]
+name=Google Cloud SDK
+baseurl=https://packages.cloud.google.com/yum/repos/cloud-sdk-el10-x86_64
+enabled=1
+gpgcheck=1
+repo_gpgcheck=0
+# POINT TO THE LOCAL BINARY FILE
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-google-v10.gpg
+```
+
+### 5-3. /etc/yum.repos.d/redhat.repo（EUS 版と同じ）
+
+```ini
+$ cat /etc/yum.repos.d/redhat.repo
+#
+# Certificate-Based Repositories
+# Managed by (rhsm) subscription-manager
+#
+# *** This file is auto-generated.  Changes made here will be overwritten. ***
+# *** Use "subscription-manager repo-override --help" if you wish to make changes. ***
+#
+# If this file is empty and this system is subscribed, consider
+# running "dnf repolist" to refresh the available repositories.
+#
+```
+
+### 5-4. /etc/yum.repos.d/rh-cloud.repo
+
+```ini
+$ cat /etc/yum.repos.d/rh-cloud.repo
+[rhui-codeready-builder-for-rhel-10-x86_64-rhui-debug-rpms]
+name=Red Hat CodeReady Linux Builder for RHEL 10 x86_64 (Debug RPMs) from RHUI
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/codeready-builder/debug
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-codeready-builder-for-rhel-10-x86_64-rhui-rpms]
+name=Red Hat CodeReady Linux Builder for RHEL 10 x86_64 (RPMs) from RHUI
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/codeready-builder/os
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-codeready-builder-for-rhel-10-x86_64-rhui-source-rpms]
+name=Red Hat CodeReady Linux Builder for RHEL 10 x86_64 (Source RPMs) from RHUI
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/codeready-builder/source/SRPMS
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-appstream-rhui-debug-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - AppStream from RHUI (Debug RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/appstream/debug
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-appstream-rhui-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - AppStream from RHUI (RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/appstream/os
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-appstream-rhui-source-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - AppStream from RHUI (Source RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/appstream/source/SRPMS
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-baseos-rhui-debug-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - BaseOS from RHUI (Debug RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/baseos/debug
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-baseos-rhui-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - BaseOS from RHUI (RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/baseos/os
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-baseos-rhui-source-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - BaseOS from RHUI (Source RPMs)
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/baseos/source/SRPMS
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-extensions-rhui-debug-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - Extensions (Debug RPMs) from RHUI
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/extensions/debug
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-extensions-rhui-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - Extensions (RPMs) from RHUI
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/extensions/os
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-extensions-rhui-source-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - Extensions (Source RPMs) from RHUI
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/extensions/source/SRPMS
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-supplementary-rhui-debug-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - Supplementary (Debug RPMs) from RHUI
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/supplementary/debug
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-supplementary-rhui-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - Supplementary (RPMs) from RHUI
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/supplementary/os
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+
+[rhui-rhel-10-for-x86_64-supplementary-rhui-source-rpms]
+name=Red Hat Enterprise Linux 10 for x86_64 - Supplementary (Source RPMs) from RHUI
+mirrorlist=https://rhui.googlecloud.com/pulp/mirror/content/dist/rhel10/rhui/$releasever/x86_64/supplementary/source/SRPMS
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+sslverify=1
+sslcacert=/etc/pki/rhui/ca.crt
+sslclientcert=/etc/pki/rhui/product/content.crt
+sslclientkey=/etc/pki/rhui/key.pem
+```

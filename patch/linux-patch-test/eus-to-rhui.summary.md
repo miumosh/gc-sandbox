@@ -71,3 +71,36 @@
 | **すべて EUS 版** | **EUS のまま続ける**。10.2 で修正を受け取れ、規約上の論点も少ない。2028 年 5 月（10.2 の EUS の終わり）までに 10.4 の EUS に上げる計画を立てる |
 | 標準版を含む | **非 EUS に切り替える**。半年ごとのマイナーアップグレードを運用に組み込む |
 | どちらの場合も | 証明書を別の VM で使うことについて、**本番の前に Google Cloud サポートに確認する** |
+
+## 5. 補足：10.2 に固定して非 EUS で使う場合、いつまで問題ないか
+
+**結論：すでに期限を過ぎている（2026-11 で修正が止まった）**。今日（2026-12-23）の時点で、10.2 に固定した非 EUS の運用ではセキュリティ修正を受け取れない。
+
+| 項目 | 内容 | 出典・確度 |
+|---|---|---|
+| 非 EUS（標準）のマイナー版の期間 | "RHEL Standard provides a 6-month lifecycle for each minor release."（マイナー版ごとに 6 か月） | Red Hat のライフサイクル（Overview）。確認済み（原文） |
+| Red Hat の推奨 | "it is recommended practice for customers to upgrade to each minor release as they are released"（新しいマイナー版が出るたびに上げる） | Red Hat の EUS の説明。確認済み（原文） |
+| RHEL 10.2 の一般提供（GA） | 2026-05-19 | Red Hat のリリース日の一覧。確認済み |
+| RHEL 10.3 の一般提供（GA） | **2026-11-10** | 同上。確認済み |
+| → 非 EUS の 10.2 で修正を受け取れた期間 | **2026-05-19 〜 2026-11-10 ごろ**（10.3 が出るまで、約 6 か月） | 上の 3 行からの計算 |
+| 実機での確認（Yum サーバ） | 標準の `/rhui/10.2/` の kernel の最後のビルドは **2026-11-04**。EUS の `/rhui/10.2/` は 2026-12-21 まで続いている | 確認済み（eus-to-rhui.md の 6-1） |
+| RHEL 10.4 の時期 | 公開されていない（"Red Hat does not generally disclose future release schedules."）。これまでの間隔（10.0：2025-05、10.1：2025-11、10.2：2026-05、10.3：2026-11）から、**2027-05 ごろ**と推測 | 推測 |
+
+参考：EUS で 10.2 に固定した場合の期限
+
+| 項目 | 期限 | 出典・確度 |
+|---|---|---|
+| Google Cloud の EUS イメージ（`rhel-10-2-eus`）の EOS | **2028-05** | Google の os-details の表。確認済み |
+| Red Hat の ELCP（EUS の後継）での 10.2 | GA から 6 年（"RHEL 10.2 with ELCP is active for 6 years from general availability."）→ 2032-05 ごろ | Red Hat のライフサイクル。期間は確認済み、日付は計算 |
+| Google の PAYG で 2028-05 より後も受けられるか | 不明（Google の資料には 2028-05 までしかない） | 未確認 |
+| RHEL 10 全体 | 10 年（Full Support 5 年＋Maintenance Support 5 年） | Red Hat のライフサイクル。確認済み（具体的な日付は未掲載） |
+
+まとめ：
+
+| 運用 | いつまで修正を受け取れるか |
+|---|---|
+| 非 EUS で 10.2 に固定 | **2026-11-10 ごろまで（終了済み）** |
+| 非 EUS で最新のマイナー版を追う | RHEL 10 のライフサイクルの間はずっと（ただし半年ごとに上げる） |
+| EUS で 10.2 に固定 | **2028-05 まで**（Google Cloud の EUS イメージの EOS）。それまでに次の EUS 版（10.4 など）に上げる |
+
+出典：Red Hat Enterprise Linux Life Cycle（https://access.redhat.com/support/policy/updates/errata）、Red Hat Enterprise Linux Release Dates（https://access.redhat.com/articles/3078、2026-12-02 更新）、RHEL EUS の説明（https://access.redhat.com/articles/rhel-eus）、Google Cloud の OS の詳細（https://docs.cloud.google.com/compute/docs/images/os-details）。

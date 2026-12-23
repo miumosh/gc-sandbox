@@ -79,3 +79,4 @@
 - ユーザーの依頼で、概要版 eus-to-rhui.summary.md（変更できるか、必要なこと、懸念点：規約・コスト・その他）を作成した。
 - ユーザーの指示で ptc-yum と ptc-cli-rhel102 を停止した。3 台とも停止中（ディスク代だけかかる）。
 - ユーザーの依頼で、default-repo-settings.md の 5 章に、標準版 RHEL 10（rhel-10）の既定の repo ファイル 3 つの中身を追記した。rh-cloud.repo は google-rhui-client-rhel10-10.4-1 を公開 repo からメモリ上に読み込んでファイルだけ取り出し（RPM 本体はディスクに書いていない）、sha256 が T11 の値と一致。google-cloud.repo と redhat.repo は T11 の sha256 が EUS 版と一致したので同じ中身。
+- ユーザーの依頼で、eus-to-rhui.summary.md に「10.2 に固定して非 EUS で使う場合の期限」を追記した。Red Hat の公開情報で、標準のマイナー版は 6 か月（"RHEL Standard provides a 6-month lifecycle for each minor release."）、10.2 の GA は 2026-05-19、10.3 は 2026-11-10。非 EUS の 10.2 の修正は 2026-11 で終了済み（実機の kernel の最後のビルド 2026-11-04 と一致）。EUS の 10.2 は Google の EOS 2028-05、Red Hat の ELCP では GA から 6 年。

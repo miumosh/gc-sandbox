@@ -420,6 +420,7 @@ sudo dnf update                                   # 最新のマイナー版に�
 - Google Cloud：プレミアムイメージの料金：https://cloud.google.com/compute/disks-image-pricing
 - Red Hat：RHEL のライフサイクル（ELCP）：https://access.redhat.com/support/policy/updates/errata
 - Red Hat：EUS の説明：https://access.redhat.com/articles/rhel-eus
+- Red Hat：RHEL のリリース日（10.2 は 2026-05-19、10.3 は 2026-11-10）：https://access.redhat.com/articles/3078
 - Red Hat KB 23016（reposync でのローカルミラー）：https://access.redhat.com/solutions/23016
 - Japan Azure IaaS Core Support Blog「Azure RHEL VM の 非 EUS/ EUS リポジトリについて」（2024-01-15 更新。Azure の EUS／非 EUS の切り替え手順。6-5 で比較）：https://jpaztech.github.io/blog/vm/rhui-eus/
 - 取得できなかったもの：RHUI 5 のガイド、RHEL 10 on Google Cloud のガイド（docs.redhat.com が 403）、KB 7051744 の本文（ログインが必要）

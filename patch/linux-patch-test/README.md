@@ -5,10 +5,10 @@
 > Windows（WSUS／AD）の検証は肥大化したため、別ディレクトリ [../windows-patch-test](../windows-patch-test/) に分けた（2026-12-15）。旧ディレクトリ名は `win-wsus-ad-and-lin-yum-rhel`。
 
 - 作成日: 2026-12-13
-- 状態: **第 1 段階の検証完了（環境は稼働中。destroy 前）**
+- 状態: **第 1 段階の検証完了（3 台とも停止中。destroy 前）**
 - 検証依頼の詳細: [docs/RHELパッケージ統一管理_検証依頼.md](docs/RHELパッケージ統一管理_検証依頼.md)
 - 料金: [COST.md](COST.md)／経緯: [HISTORY.md](HISTORY.md)／結果: [RESULTS.md](RESULTS.md)
-- まとめ: [yum-patch-settings.md](yum-patch-settings.md)（設定値）／[yum-patch-settings-modification.md](yum-patch-settings-modification.md)（デフォルトからの変更点）／[default-repo-settings.md](default-repo-settings.md)（/etc/yum.repos.d/ の既定の内容）／[disk_size.md](disk_size.md)（容量）／[connection.md](connection.md)（接続方法）／[yum-patch-settings-check.md](yum-patch-settings-check.md)（動作確認テスト）／[patch-settings-checks.md](patch-settings-checks.md)（Yum の確認テスト項目、Excel 版あり）／[patching.md](patching.md)（各 VM へのパッチ適用手順、Excel 版あり）／[middle-install-settings.md](middle-install-settings.md)（ミドルウェアを入れるための設定）／[eus-to-rhui.md](eus-to-rhui.md)（RHEL 10 を EUS から標準の RHUI に切り替える検証とライセンス規約）
+- まとめ: [yum-patch-settings.md](yum-patch-settings.md)（設定値）／[yum-patch-settings-modification.md](yum-patch-settings-modification.md)（デフォルトからの変更点）／[default-repo-settings.md](default-repo-settings.md)（/etc/yum.repos.d/ の既定の内容）／[disk_size.md](disk_size.md)（容量）／[connection.md](connection.md)（接続方法）／[yum-patch-settings-check.md](yum-patch-settings-check.md)（動作確認テスト）／[patch-settings-checks.md](patch-settings-checks.md)（Yum の確認テスト項目、Excel 版あり）／[patching.md](patching.md)（各 VM へのパッチ適用手順、Excel 版あり）／[middle-install-settings.md](middle-install-settings.md)（ミドルウェアを入れるための設定）／[eus-to-rhui.md](eus-to-rhui.md)（RHEL 10 を EUS から標準の RHUI に切り替える検証とライセンス規約）／[20261223/](20261223/README.md)（非 EUS 化とリポジトリのまとめ、HTML あり）
 
 ## 1. 全体像と段階
 

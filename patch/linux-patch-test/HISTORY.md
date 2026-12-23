@@ -80,3 +80,9 @@
 - ユーザーの指示で ptc-yum と ptc-cli-rhel102 を停止した。3 台とも停止中（ディスク代だけかかる）。
 - ユーザーの依頼で、default-repo-settings.md の 5 章に、標準版 RHEL 10（rhel-10）の既定の repo ファイル 3 つの中身を追記した。rh-cloud.repo は google-rhui-client-rhel10-10.4-1 を公開 repo からメモリ上に読み込んでファイルだけ取り出し（RPM 本体はディスクに書いていない）、sha256 が T11 の値と一致。google-cloud.repo と redhat.repo は T11 の sha256 が EUS 版と一致したので同じ中身。
 - ユーザーの依頼で、eus-to-rhui.summary.md に「10.2 に固定して非 EUS で使う場合の期限」を追記した。Red Hat の公開情報で、標準のマイナー版は 6 か月（"RHEL Standard provides a 6-month lifecycle for each minor release."）、10.2 の GA は 2026-05-19、10.3 は 2026-11-10。非 EUS の 10.2 の修正は 2026-11 で終了済み（実機の kernel の最後のビルド 2026-11-04 と一致）。EUS の 10.2 は Google の EOS 2028-05、Red Hat の ELCP では GA から 6 年。
+- ユーザーの依頼で、非 EUS 化の設定変更、概要の再整理、マイナー版の固定あり・なしの動き、`docs/yum-repo-metadata.md` の評価を `20261223/` にまとめ、タブと折りたたみの `summary.html` を作った（`gen-html.py` で md から生成）。
+- `docs/yum-repo-metadata.md` の構成は未検証だったので、ローカルの Docker（AlmaLinux 8）で確かめた（RESULTS の T12）。親ディレクトリで `createrepo_c` を実行する構成ではモジュールのパッケージが dnf に拒否され、`--download-metadata` の構成では入る。資料の `baseurl` は、repo ID の先頭の `rhui-` が抜けている。GCP の VM は起動していない。
+- ユーザーの依頼で、EUS と標準の両方を配る Yum サーバを作り、クライアントの固定と参照先の全組み合わせを実機で検証した（RESULTS の T13）。固定 10.2＋EUS は 32 件を受け取れ、固定 10.2＋標準は 0 件。T12 も RHUI で再確認した。
+- 23:37 に 3 台を起動。`ptc-cli-rhel102` のスナップショット `ptc-cli-rhel102-pre-20261223` を取り、そこから一時 VM `ptc-cli-rhel102-up` を gcloud で作って（Terraform 管理外）10.3 への更新と再起動を試した。検証後に一時 VM を削除し、3 台を停止した。スナップショットは残している。
+- 残った変更：`ptc-cli-rhel102` は EUS のパッチを当て（kernel 211.86.1）、`local-rhel10.repo` を `/rhel10/eus/$releasever/` に変えた。Yum サーバに `/repo/rhel10/`（2.1GB）、`/repo/RHEL8-meta/`（730MB）、`/repo/RHEL8-flat/`（25MB）、`/etc/yum.repos.d/rh10-multi.repo`（`enabled=0`）を足した。既存の repo は変えていない。
+- ユーザーの依頼で、`20261223/` の資料と `summary.html` に図 4 つ（全体の構成、固定と参照先ごとの結果、修正が届く期間、リポジトリの構成）と、運用の注意点、検証環境の状態を追加した。図は `gen-figs.py` で作る。

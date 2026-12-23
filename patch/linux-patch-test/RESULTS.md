@@ -155,6 +155,7 @@
 | nginx:1.14 を有効にしているクライアント | 1.14 だけが候補。1.24 は出ない | 1.14 だけが候補（クライアントの `/var/lib/dnf/modulefailsafe/nginx:1.14:x86_64.yaml` で絞り込まれる。`dnf module list` には `@modulefailsafe` と出る） |
 | モジュールを一度も有効にしていないクライアント | 既定ストリーム **1.14** を選ぶ（`Enabling module streams: nginx 1.14`） | **一番新しい 1.24 を選ぼうとする**（既定ストリームを無視）。今回は依存不足で失敗した |
 
+- **2026-12-23 追記（T12）**：モジュールを有効にしていないクライアントで依存がそろっていると、dnf は新しいストリームを選んだ後、`No available modular metadata for modular package` のエラーで**インストールを拒否する**（互換 OS で確認）。下の「意図しないストリームに上がる」は、候補の選択までの話で、実際には入らない。
 - → **modules.yaml は必須**。ないと、モジュールのパッケージが普通のパッケージとして扱われ、**意図しないストリームに上がる**おそれがある。
 - 有効にしたストリームの更新も、failsafe の情報（インストールしたときのビルドの一覧）にない新しいビルドは隠される可能性が高い（推測。同じストリームの新しいビルドがなく、実測できなかった）。
 - reposync を使わない場合は、RHUI の AppStream の modules.yaml を `modifyrepo_c --mdtype=modules` で入れる（T5 の手順 4）。
@@ -329,3 +330,37 @@ denied { read } for comm="httpd" name="repomd.xml" scontext=system_u:system_r:ht
 - `/tmp` から `mv` したファイル（`user_tmp_t`）は今回 200 だった。ただし、ほかの場所（ホームディレクトリなど）から `mv` すると別のラベルを引き継ぐので、パッケージを置いたら `restorecon -R /repo` を実行する（ダウンロードスクリプトでは実行している）。
 - SELinux を Disabled／Permissive にしている環境なら不要。ただし、SELinux を無効にすることは推奨しない。
 - 試験中の失敗：`ausearch` は標準入力が端末でないと標準入力を読みに行って止まる。スクリプトの中で使うときは `ausearch --input-logs` を付ける。このため試験が約 6 分止まり、その間 `/repo` が `default_t`（クライアントからは 403）のままだった。試験の後で元に戻したことを確認済み（`httpd_sys_content_t`、200）。
+
+## T12. reposync のメタデータの作り方とモジュール（2026-12-23、互換 OS）
+
+`docs/yum-repo-metadata.md` の 2 つの構成を、ローカルの Docker（AlmaLinux 8.10、dnf 4.7.0、createrepo_c 0.17.7）で比べた。GCP の VM と RHUI は使っていない。対象は tree、logrotate、redis だけ。スクリプトは [setup](scripts/repo-metadata-test-setup.sh) と [case](scripts/repo-metadata-test-case.sh)。
+
+| 操作 | 親ディレクトリで `createrepo_c` | `--download-metadata` | `--download-metadata` の後で repo ごとに `createrepo_c` |
+|---|---|---|---|
+| `dnf install tree` | 成功 | 成功 | 成功 |
+| `dnf install redis` | **失敗**（`No available modular metadata for modular package`） | 成功（5.0.3） | 成功（5.0.3） |
+| `dnf module install redis:6` | **失敗**（`missing groups or modules`） | 成功（6.2.24） | 成功（6.2.24） |
+| メタデータ | modules／group／updateinfo なし | すべてあり | modules だけ残り、group／updateinfo は消える |
+
+- `reposync` は repo ID をそのままディレクトリ名にする。
+- `--download-metadata` で一部の RPM だけを置くと、メタデータにあって実体のないパッケージは 404 で失敗する。
+- まとめ：[20261223/05-yum-repo-metadata.md](20261223/05-yum-repo-metadata.md)
+
+## T13. EUS と標準の両方を配る Yum サーバと、クライアントの固定（2026-12-23、実機）
+
+`/repo/rhel10/{eus/10.2,dist/10.2,dist/10}` を作り（[yum-server-rhel10-multi.sh](scripts/yum-server-rhel10-multi.sh)）、クライアントの `baseurl` に `$releasever` を入れて確かめた（[client-rhel10-minor-matrix.sh](scripts/client-rhel10-minor-matrix.sh)）。詳細は [20261223/06-dual-repo-verification.md](20261223/06-dual-repo-verification.md)。
+
+| 固定 | 参照先 | 候補 |
+|---|---|---|
+| 10.2 | `eus/$releasever` | 32 件（すべて el10_2）。適用・再起動後も 10.2 |
+| 10.2 | `dist/$releasever` | **0 件**（終了コード 0） |
+| 10.2 | `dist/10` 直書き | 215 件（10.3。固定は効かない） |
+| なし | `dist/$releasever` | 215 件（10.3）。適用・再起動して 10.3 で正常に起動 |
+| なし | `eus/$releasever` | 404 で失敗 |
+| 10.3 | `dist/$releasever` | 404 で失敗（ディレクトリなし） |
+| 10.2 | `eus/$releasever`＋`dist/$releasever` | 32 件 |
+| 10.2 | `eus/$releasever`＋`dist/10` | 215 件（10.3 に上がる） |
+
+- 0 件は取り漏れではない：RHUI の標準 10.2 全体（22,127 件）にも、EUS で新しくなった 66 件は 1 件もない。標準 10.2 のビルドは 2026-11-06 が最後。
+- 10.3 にした後で EUS 10.2 に固定し直しても、10.2 には戻らない。
+- T12 の内容を RHUI の RHEL 8 とクライアント RHEL 8 で確かめ、同じ結果だった（親で `createrepo_c`：redis は拒否。`--download-metadata`：redis 5 と 6 が入る。`rhui-` なしの baseurl は 404）。

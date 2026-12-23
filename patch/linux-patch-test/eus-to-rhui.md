@@ -1,6 +1,7 @@
 # RHEL 10：EUS の RHUI から標準の RHUI への切り替え（技術検証とライセンス規約の整理）
 
 - 作成日: 2026-12-23
+- 概要版: [eus-to-rhui.summary.md](eus-to-rhui.summary.md)
 - 目的: Yum サーバ（RHEL 8）が RHEL 10 のパッケージを取る先を、**EUS 10.2 の RHUI**（今の構成）から**標準（非 EUS）の RHUI** に変えられるかを確かめる。あわせて、ライセンス規約上の問題がないかを公開資料で調べる
 - 想定していたやり方（ユーザー）: 標準版の RHEL 10 を立て、GPG 鍵と証明書を Yum サーバにコピーし、repo の向き先を直す
 - 環境: 検証環境（`ptc-yum`：RHEL 8.10、`ptc-cli-rhel102`：RHEL 10.2 EUS）に、一時的な標準版の RHEL 10 の VM（`ptc-rhel10-std`）を足した。一時 VM は証明書を取り出した後に削除した

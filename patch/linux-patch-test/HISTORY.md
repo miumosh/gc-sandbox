@@ -76,3 +76,4 @@
 - `scripts/rhel10-download.sh` を、`RHEL10_SRC=std|eus`、`RHEL10_BASE` で取得元と置き場所を選べるようにした（既定は EUS のまま）。
 - ユーザーから「実際の運用はどうすべきか」と質問。標準の repo の redhat-release と kernel のビルド日を調べ、標準の 10.2 は 10.3 の公開（kernel は 2026-11-04 が最後）で修正が止まり、猶予がないことを確認した。クライアントのイメージ（EUS 版だけか、標準版を含むか）で方針を分け、eus-to-rhui.md の 6 章にまとめた。
 - ユーザーの依頼で、参考資料に jpaztech の記事（Azure の EUS／非 EUS の切り替え手順）を加え、eus-to-rhui.md の 6-5 で今回の結果と比べた。食い違いはない（非 EUS にすると最新のマイナー版になる、EUS は版が分岐している、releasever を消す）。記事にはライセンスの記載がなく、非 EUS→EUS の手順を Google Cloud の標準版の VM でそのまま使うと、EUS の料金を払わずに EUS の中身を使うことになる点を注記した。
+- ユーザーの依頼で、概要版 eus-to-rhui.summary.md（変更できるか、必要なこと、懸念点：規約・コスト・その他）を作成した。

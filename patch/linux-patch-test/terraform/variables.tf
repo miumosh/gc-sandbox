@@ -84,3 +84,15 @@ variable "ssh_public_key_path" {
   description = "本検証専用のパスフレーズなし鍵（scratchpad に作る。リポジトリの外）"
   type        = string
 }
+
+variable "create_rhel10_std" {
+  description = "EUS → 標準 RHUI の切り替え検証（eus-to-rhui.md）用に、標準版の RHEL 10 を一時的に作る。証明書を取り出したら false に戻して削除する"
+  type        = bool
+  default     = false
+}
+
+variable "image_rhel10_std" {
+  description = "標準版（非 EUS）の RHEL 10。ファミリー rhel-10 は最新マイナー"
+  type        = string
+  default     = "rhel-cloud/rhel-10"
+}

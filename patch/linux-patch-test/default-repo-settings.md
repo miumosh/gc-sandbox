@@ -568,3 +568,26 @@ sslcacert=/etc/pki/rhui/ca.crt
 sslclientcert=/etc/pki/rhui/product/content.crt
 sslclientkey=/etc/pki/rhui/key.pem
 ```
+
+## 5. 参考：EUS ではない `rhel-10` ファミリーの既定（T11、2026-12-19）
+
+ユーザーから「RHEL 10 は EUS の repo が既定で有効なのはなぜか」と質問があった。そこで、EUS ではないイメージで VM を一時的に作り（`ptc-rhel10-chk`、`rhel-cloud/rhel-10`、イメージは `rhel-10-v20261215`）、起動スクリプトの出力をシリアルコンソールで確かめた。確認後に VM は削除した。ログは [scripts/logs/T11-rhel10-default-repo.log](scripts/logs/T11-rhel10-default-repo.log)。
+
+**結論**：EUS の repo が有効になっていたのは、検証に **EUS 版のイメージ（`rhel-10-2-eus`）** を選んだから。`rhel-10` ファミリーには EUS の repo がなく、通常版（`dist`）の repo が有効になる。
+
+| 項目 | `rhel-10`（T11） | `rhel-10-2-eus`（T0） |
+|---|---|---|
+| OS の版 | **10.3**（最新のマイナー版） | 10.2 |
+| イメージのライセンス | `rhel-10-server` だけ | `rhel-10-server` と `rhel-10-server-eus` |
+| RHUI クライアント | `google-rhui-client-rhel10-10.4-1.x86_64` | `google-rhui-client-rhel10-eus-10.4-1.x86_64`（T0 時点） |
+| `/etc/dnf/vars/releasever` | **なし**（空のディレクトリ。`$releasever` は既定の値になり、マイナー版は固定されない） | `10.2`（固定） |
+| RHUI の URL | `.../content/dist/rhel10/rhui/$releasever/x86_64/...` | `.../content/eus/rhel10/rhui/$releasever/x86_64/...` |
+| RHUI の repo | **15 個**：baseos、appstream、codeready-builder、supplementary、**extensions** × rpms／debug／source。ID は `*-rhui-*`（`eus` なし） | 12 個（extensions なし）。ID は `*-eus-rhui-*` |
+| 既定の enabled | すべて 1（debug／source も） | すべて 1 |
+| `rh-cloud.repo` | 6,771 B、`google-rhui-client-rhel10` の所有 | 5,769 B、`google-rhui-client-rhel10-eus` の所有 |
+| パッケージの中身 | repo ファイル、`/etc/pki/rhui/` の証明書と鍵、`/usr/bin/rhui-set-release`、`/etc/cron.daily/google-rhui-client-package-update` | 同じ構成 |
+| `google-cloud.repo`、`redhat.repo` | 515 B、376 B（どのパッケージにも属さない） | 同じサイズ |
+
+- EUS か通常版かは、**イメージに入っている RHUI クライアントのパッケージ**（`-eus` が付くか）と、ライセンスで決まる。repo ファイルの `enabled=` で切り替わるものではない。
+- 2026-12-15 版の公開イメージで EUS があるのは 10.0 と 10.2 だけ（`rhel-10-0-eus`、`rhel-10-2-eus`）。10.3 には EUS 版がない（推測：Red Hat の EUS が偶数のマイナー版だけを対象にしているため）。
+- debug／source の repo まで enabled=1 になっている理由は、Google の公開情報では見つからなかった。

@@ -77,3 +77,35 @@ resource "google_compute_instance" "client" {
 
   depends_on = [google_compute_router_nat.nat]
 }
+
+# ---------------- 標準版 RHEL 10（一時。eus-to-rhui.md の検証用） ----------------
+# RHUI の標準（非 EUS）の証明書と repo 定義を取り出すために作る。
+# svc サブネットに置く（Cloud NAT で RHUI に届く。比較のため自分でも RHUI を使う）。
+resource "google_compute_instance" "rhel10_std" {
+  count        = var.create_rhel10_std ? 1 : 0
+  name         = "${var.name_prefix}-rhel10-std"
+  zone         = var.zone
+  machine_type = var.client_machine_type
+
+  boot_disk {
+    initialize_params {
+      image = var.image_rhel10_std
+      size  = 20
+      type  = "pd-balanced"
+    }
+  }
+
+  network_interface {
+    subnetwork = google_compute_subnetwork.svc.id
+  }
+
+  shielded_instance_config {
+    enable_secure_boot = true
+  }
+
+  metadata = local.common_metadata
+
+  allow_stopping_for_update = true
+
+  depends_on = [google_compute_router_nat.nat]
+}

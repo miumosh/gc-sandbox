@@ -59,3 +59,18 @@
 - Terraform の `yum_machine_type`／`client_machine_type` の既定値も n2d-standard-2 に合わせた。`terraform plan` は ADC の認証切れ（invalid_grant）で未実行。
 - ユーザーの依頼で default-repo-settings.md を作成。RHEL 8／10.2 の `/etc/yum.repos.d/` の既定の内容を、構築直後の T0 ログから切り出した。`rh-cloud.repo` は SHA-256 が RPM データベースの値と一致したので確定。今の実機との差分は `enabled=` の行だけ。RHEL 8 の RHUI の repo は aarch64・debug・source も含めて 27 個すべて enabled=1、RHEL 10.2 EUS は 12 個すべて enabled=1。
 - ユーザーの依頼で middle-install-settings.md を作成。httpd、squid、cronie、rsyslog、datadog-agent、ds_agent、podman をクライアントに入れるための設定を、読み取りだけのコマンドで確かめた（インストール・ダウンロードはしていない）。RHUI にある 5 つは今の設定のまま、ダウンロードを足すだけで入る見込み。RHEL 8 の httpd／squid／podman はモジュール（2.4／4／container-tools:rhel8）で、Yum サーバのモジュール状態がクライアントの既定と同じため、絞り込みあり・なしで repoquery の結果は同じだった。rsyslog は RHEL 8／10 とも AppStream。datadog-agent は Datadog の repo（Yum サーバから 200 で届く）、ds_agent は Trend Micro から RPM を手で取る必要がある。クライアントから Squid 経由の Datadog は 403（ACL が MS Update だけを許可）。
+- middle-install-settings.md に、別のシステムで実装するときに必要なもの（8 章：決めること・Yum サーバ・ネットワーク・クライアント・作業の順番・運用）と、インストールできなくなる要因（9 章）を追記した。
+
+## 2026-12-19
+
+- ユーザーから「GCE の RHEL 10 は EUS の repo が既定で有効なのはなぜか」と質問があった。ユーザーの了承を得て、EUS ではない `rhel-cloud/rhel-10` で VM（`ptc-rhel10-chk`、n2d-standard-2、外部 IP なし、ptc-svc-subnet）を一時的に作った。起動スクリプトの出力をシリアルコンソールで確かめた（T11）。結果は RHEL 10.3、`google-rhui-client-rhel10-10.4-1`、通常版（`dist`）の repo 15 個（すべて enabled=1）、`/etc/dnf/vars/releasever` なし。EUS の repo が有効だったのは、EUS 版のイメージを選んだためと確定した。default-repo-settings.md の 5 章に記録した。VM は確認後に削除した（作成 21:49 ごろ〜削除 21:52）。
+
+## 2026-12-23
+
+- ユーザーの依頼で、RHEL 10 の取得元を EUS 10.2 の RHUI から標準の RHUI に切り替える検証と、ライセンス規約の調査を行い、eus-to-rhui.md にまとめた（「よしなに進めてよい」との指示）。
+- 停止中だった ptc-yum と ptc-cli-rhel102 を起動した（ptc-cli-rhel8 は使わないので停止のまま）。
+- Terraform に一時 VM `ptc-rhel10-std`（`rhel-cloud/rhel-10`＝10.3、n2d-standard-2、svc サブネット、変数 `create_rhel10_std`）を追加して作成し、証明書・秘密鍵・CA・GPG 鍵を Yum サーバの `/etc/pki/rhui-rhel10-std/` などにコピーした後、削除した（作成から削除まで約 20 分）。作業端末の tar は削除した。
+- 分かったこと：標準の証明書は `dist/rhel10/...`（15 パス、extensions を含む）だけ、EUS の証明書は `eus/rhel10/...`（12 パス）だけを取れる。GPG 鍵は同じ。標準の `/rhui/10/` は 10.3 で、10.2 のクライアントに配るとマイナーアップグレード（更新 210、新規 9）になる。クライアントの一覧の名前だけを取る方法では、10.3 で増えた依存（rpm-plugin-syslog、samba-*-libs）が足りず失敗した。一覧を全部 `--resolve --alldeps` で取るとテストトランザクションが通り、署名も 219 件すべて OK。標準の `/rhui/10.2/` は 10.3 の公開で更新が止まっていて、EUS より古い。
+- 元の VM を削除した後もコピーした証明書は使えた。RHUI クライアントの RPM（証明書入り）は Google の公開 repo から認証なしで取れる。→ RHUI は技術的には使い方を制限しておらず、守るべき線は規約で決まる。
+- 規約：Google の Service Specific Terms → Red Hat Cloud CSSA。2.1（Portal の中で自分のためだけ）、2.2（料金を払っていない Instance の維持に使うなら Red Hat に払う）を確認した。EUS の中身を EUS を払っていない VM に配るのは問題になる可能性が高く、標準への切り替えでこのリスクはなくなる。証明書を別の VM（RHEL 8）で使うことの可否は公開資料では決着しないので、Google Cloud サポートへの確認を勧め、質問の案を書いた。
+- `scripts/rhel10-download.sh` を、`RHEL10_SRC=std|eus`、`RHEL10_BASE` で取得元と置き場所を選べるようにした（既定は EUS のまま）。

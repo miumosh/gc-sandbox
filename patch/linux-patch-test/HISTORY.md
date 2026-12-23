@@ -74,3 +74,5 @@
 - 元の VM を削除した後もコピーした証明書は使えた。RHUI クライアントの RPM（証明書入り）は Google の公開 repo から認証なしで取れる。→ RHUI は技術的には使い方を制限しておらず、守るべき線は規約で決まる。
 - 規約：Google の Service Specific Terms → Red Hat Cloud CSSA。2.1（Portal の中で自分のためだけ）、2.2（料金を払っていない Instance の維持に使うなら Red Hat に払う）を確認した。EUS の中身を EUS を払っていない VM に配るのは問題になる可能性が高く、標準への切り替えでこのリスクはなくなる。証明書を別の VM（RHEL 8）で使うことの可否は公開資料では決着しないので、Google Cloud サポートへの確認を勧め、質問の案を書いた。
 - `scripts/rhel10-download.sh` を、`RHEL10_SRC=std|eus`、`RHEL10_BASE` で取得元と置き場所を選べるようにした（既定は EUS のまま）。
+- ユーザーから「実際の運用はどうすべきか」と質問。標準の repo の redhat-release と kernel のビルド日を調べ、標準の 10.2 は 10.3 の公開（kernel は 2026-11-04 が最後）で修正が止まり、猶予がないことを確認した。クライアントのイメージ（EUS 版だけか、標準版を含むか）で方針を分け、eus-to-rhui.md の 6 章にまとめた。
+- ユーザーの依頼で、参考資料に jpaztech の記事（Azure の EUS／非 EUS の切り替え手順）を加え、eus-to-rhui.md の 6-5 で今回の結果と比べた。食い違いはない（非 EUS にすると最新のマイナー版になる、EUS は版が分岐している、releasever を消す）。記事にはライセンスの記載がなく、非 EUS→EUS の手順を Google Cloud の標準版の VM でそのまま使うと、EUS の料金を払わずに EUS の中身を使うことになる点を注記した。
